@@ -2,6 +2,13 @@
    SCRIPT.JS — Full Stack Logic: Data Engine, Search, Auth, Booking & Bot
    ===================================================================== */
 
+// ==========================================
+// KONFIGURASI SUPABASE
+// ==========================================
+const SUPABASE_URL = 'https://zectnphwscoybfwwemex.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_gB0GyWNear519DGII_LKbA_NfuTLuZs';
+const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 // 1. PARSING DATA WISATA DARI HTML KE ARRAY OBJECT
 const rawArticles = document.querySelectorAll('#raw-wisata-data article');
 const daftarWisataData = [];
@@ -66,7 +73,7 @@ rawArticles.forEach((art, index) => {
     });
 });
 
-// 2. RENDER KARTU WISATA CLEAN DESIGN (Foto + Nama + VISIT NOW)
+// 2. RENDER KARTU WISATA CLEAN DESIGN (Foto + Nama + Deskripsi Singkat + VISIT NOW)
 const containerClean = document.getElementById('daftarClean');
 const infoJumlah = document.getElementById('jumlah');
 const infoKosong = document.getElementById('kosong');
@@ -74,6 +81,7 @@ let kategoriAktif = 'semua';
 let kataKunciAktif = '';
 
 function renderKartuWisata() {
+    if (!containerClean) return;
     containerClean.innerHTML = '';
     const hasil = daftarWisataData.filter((item) => {
         const cocokKat = kategoriAktif === 'semua' || item.kategoriClass === kategoriAktif;
@@ -81,8 +89,8 @@ function renderKartuWisata() {
         return cocokKat && cocokKata;
     });
 
-    infoJumlah.textContent = `Menampilkan ${hasil.length} destinasi wisata terbaik`;
-    infoKosong.style.display = hasil.length === 0 ? 'block' : 'none';
+    if (infoJumlah) infoJumlah.textContent = `Menampilkan ${hasil.length} destinasi wisata terbaik`;
+    if (infoKosong) infoKosong.style.display = hasil.length === 0 ? 'block' : 'none';
 
     hasil.forEach((w) => {
         const card = document.createElement('div');
@@ -93,7 +101,8 @@ function renderKartuWisata() {
             <span class="clean-badge">${w.kategoriLabel}</span>
             <div class="clean-card-gradient">
                 <h3>${w.nama}</h3>
-                <div class="visit-now-overlay">VISIT NOW &rarr;</div>
+                <p class="clean-card-desc">${w.deskripsi}</p>
+                <div class="visit-now-overlay">VISIT NOW →</div>
             </div>
         `;
         card.addEventListener('click', () => bukaModalDetail(w.id));
@@ -119,68 +128,76 @@ document.querySelectorAll('.filter-chip').forEach(btn => {
 document.querySelectorAll('.navbar a[data-kat]').forEach(link => {
     link.addEventListener('click', () => {
         setKategoriFilter(link.dataset.kat);
-        document.getElementById('dropdown').classList.remove('buka');
+        const dd = document.getElementById('dropdown');
+        if (dd) dd.classList.remove('buka');
     });
 });
 
 document.querySelectorAll('.kategori-info li[data-filter]').forEach(li => {
     li.addEventListener('click', () => {
         setKategoriFilter(li.dataset.filter);
-        document.getElementById('wisata').scrollIntoView({ behavior: 'smooth' });
+        const targetSec = document.getElementById('wisata');
+        if (targetSec) targetSec.scrollIntoView({ behavior: 'smooth' });
     });
 });
 
 const dropdown = document.getElementById('dropdown');
 const tombolDropdown = document.getElementById('dropdownTombol');
-tombolDropdown.addEventListener('click', (e) => {
-    e.stopPropagation();
-    dropdown.classList.toggle('buka');
+if (tombolDropdown && dropdown) {
+    tombolDropdown.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('buka');
+    });
+}
+document.addEventListener('click', () => {
+    if (dropdown) dropdown.classList.remove('buka');
 });
-document.addEventListener('click', () => dropdown.classList.remove('buka'));
 
 // 4. SEARCH ENGINE NAVBAR KANAN + AUTOCOMPLETE + EFEK HIGHLIGHT KHUSUS
 const navSearchInput = document.getElementById('navSearchInput');
 const searchSuggestions = document.getElementById('searchSuggestions');
 
-navSearchInput.addEventListener('input', () => {
-    const q = navSearchInput.value.trim().toLowerCase();
-    searchSuggestions.innerHTML = '';
+if (navSearchInput && searchSuggestions) {
+    navSearchInput.addEventListener('input', () => {
+        const q = navSearchInput.value.trim().toLowerCase();
+        searchSuggestions.innerHTML = '';
 
-    if (!q) {
-        searchSuggestions.classList.remove('tampil');
-        kataKunciAktif = '';
-        renderKartuWisata();
-        return;
-    }
+        if (!q) {
+            searchSuggestions.classList.remove('tampil');
+            kataKunciAktif = '';
+            renderKartuWisata();
+            return;
+        }
 
-    const cocok = daftarWisataData.filter(w =>
-        w.nama.toLowerCase().includes(q) || w.kategoriLabel.toLowerCase().includes(q)
-    );
+        const cocok = daftarWisataData.filter(w =>
+            w.nama.toLowerCase().includes(q) || w.kategoriLabel.toLowerCase().includes(q)
+        );
 
-    if (cocok.length > 0) {
-        cocok.slice(0, 7).forEach(w => {
-            const div = document.createElement('div');
-            div.className = 'sug-item';
-            div.innerHTML = `
-                <img src="${w.foto}" alt="${w.nama}">
-                <div class="sug-info">
-                    <strong>${w.nama}</strong>
-                    <span>${w.kategoriLabel} · Klik untuk menuju wisata</span>
-                </div>
-            `;
-            div.addEventListener('click', () => {
-                searchSuggestions.classList.remove('tampil');
-                navSearchInput.value = w.nama;
-                fokusKeKartuWisata(w.id);
+        if (cocok.length > 0) {
+            cocok.slice(0, 7).forEach(w => {
+                const div = document.createElement('div');
+                div.className = 'sug-item';
+                div.innerHTML = `
+                    <img src="${w.foto}" alt="${w.nama}">
+                    <div class="sug-info">
+                        <strong>${w.nama}</strong>
+                        <span>${w.kategoriLabel} · Klik untuk menuju wisata</span>
+                    </div>
+                `;
+                div.addEventListener('click', () => {
+                    searchSuggestions.classList.remove('tampil');
+                    navSearchInput.value = w.nama;
+                    fokusKeKartuWisata(w.id);
+                });
+                searchSuggestions.appendChild(div);
             });
-            searchSuggestions.appendChild(div);
-        });
-        searchSuggestions.classList.add('tampil');
-    } else {
-        searchSuggestions.innerHTML = `<div class="sug-item"><div class="sug-info"><strong>Tidak ditemukan</strong><span>Coba kata kunci lain</span></div></div>`;
-        searchSuggestions.classList.add('tampil');
-    }
-});
+            searchSuggestions.classList.add('tampil');
+        } else {
+            searchSuggestions.innerHTML = `<div class="sug-item"><div class="sug-info"><strong>Tidak ditemukan</strong><span>Coba kata kunci lain</span></div></div>`;
+            searchSuggestions.classList.add('tampil');
+        }
+    });
+}
 
 function fokusKeKartuWisata(id) {
     kategoriAktif = 'semua';
@@ -198,12 +215,13 @@ function fokusKeKartuWisata(id) {
 }
 
 document.addEventListener('click', (e) => {
-    if (!document.getElementById('navSearchBox').contains(e.target)) {
+    const navBox = document.getElementById('navSearchBox');
+    if (navBox && searchSuggestions && !navBox.contains(e.target)) {
         searchSuggestions.classList.remove('tampil');
     }
 });
 
-// 5. MODAL DETAIL WISATA, BOOKING NOW & CETAK STRUK
+// 5. MODAL DETAIL WISATA, BOOKING NOW, PAYMENT & CETAK STRUK
 const wisataModal = document.getElementById('wisataModal');
 const viewDetailWisata = document.getElementById('viewDetailWisata');
 const viewBookingForm = document.getElementById('viewBookingForm');
@@ -245,13 +263,66 @@ function bukaModalDetail(id) {
     wisataModal.classList.add('buka');
 }
 
-document.getElementById('closeWisataModal').addEventListener('click', () => {
-    wisataModal.classList.remove('buka');
-});
+const closeWisataModal = document.getElementById('closeWisataModal');
+if (closeWisataModal) {
+    closeWisataModal.addEventListener('click', () => {
+        wisataModal.classList.remove('buka');
+    });
+}
 
 const bookJumlah = document.getElementById('bookJumlah');
 const bookKendaraan = document.getElementById('bookKendaraan');
 const bookTotalHarga = document.getElementById('bookTotalHarga');
+const paymentInstructionBox = document.getElementById('paymentInstructionBox');
+
+const detailMetodePembayaran = {
+    'QRIS Nusantara': {
+        judul: 'Pembayaran Instan via QRIS Nusantara',
+        catatan: 'Gunakan aplikasi m-banking atau e-wallet untuk pembayaran QRIS sesuai total estimasi.',
+        kode: 'NMID: ID1026384920194 · WISATA LOMBOK'
+    },
+    'Transfer Bank (BCA / Mandiri / BRI)': {
+        judul: 'Transfer Bank Resmi Pengelola Wisata',
+        catatan: 'Transfer ke rekening tujuan sebelum kunjungan lalu tunggu validasi admin.',
+        kode: 'BCA 0561892341 a.n. Wisata Alam Lombok'
+    },
+    'E-Wallet (GoPay / OVO / Dana)': {
+        judul: 'Pembayaran E-Wallet (GoPay / OVO / Dana)',
+        catatan: 'Kirim pembayaran ke nomor resmi pengelola lalu lanjutkan konfirmasi booking.',
+        kode: '0812-3456-7890 a.n. Wisata Alam Lombok'
+    }
+};
+
+function renderDetailMetodeBayar() {
+    if (!paymentInstructionBox) return;
+    const checkedRadio = document.querySelector('input[name="metodeBayar"]:checked');
+    const metode = checkedRadio ? checkedRadio.value : 'QRIS Nusantara';
+    const info = detailMetodePembayaran[metode] || detailMetodePembayaran['QRIS Nusantara'];
+    const totalTeks = bookTotalHarga ? bookTotalHarga.textContent : 'Rp 0';
+
+    paymentInstructionBox.innerHTML = `
+        <div><strong>${info.judul}</strong></div>
+        <div style="margin-top:4px; color:#475569;">${info.catatan}</div>
+        <div class="payment-detail-row">
+            <span>${info.kode} · <b>${totalTeks}</b></span>
+            <button type="button" class="btn-copy-rek" id="btnSalinInfoBayar">Salin</button>
+        </div>
+    `;
+
+    const btnSalin = document.getElementById('btnSalinInfoBayar');
+    if (btnSalin) {
+        btnSalin.addEventListener('click', () => {
+            const teksSalin = `${info.kode} (${totalTeks})`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(teksSalin).catch(() => {});
+            }
+            btnSalin.textContent = 'Tersalin!';
+            setTimeout(() => {
+                btnSalin.textContent = 'Salin';
+            }, 1500);
+        });
+    }
+}
 
 function hitungTotalBooking() {
     if (!wisataTerpilih) return 0;
@@ -259,168 +330,708 @@ function hitungTotalBooking() {
     const biayaKendaraan = parseInt(bookKendaraan.value, 10) || 0;
     const total = (wisataTerpilih.hargaDasar * jml) + biayaKendaraan;
     bookTotalHarga.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+    renderDetailMetodeBayar();
     return total;
 }
 
-bookJumlah.addEventListener('input', hitungTotalBooking);
-bookKendaraan.addEventListener('change', hitungTotalBooking);
-
-document.getElementById('btnOpenBooking').addEventListener('click', () => {
-    viewDetailWisata.classList.add('sembunyi');
-    viewBookingForm.classList.remove('sembunyi');
-    document.getElementById('bookingSubtitle').textContent = `Destinasi: ${wisataTerpilih.nama}`;
-    document.getElementById('bookTanggal').valueAsDate = new Date();
-    if (currentUser) {
-        document.getElementById('bookNama').value = currentUser.nama;
-    }
-    hitungTotalBooking();
+if (bookJumlah) bookJumlah.addEventListener('input', hitungTotalBooking);
+if (bookKendaraan) bookKendaraan.addEventListener('change', hitungTotalBooking);
+document.querySelectorAll('input[name="metodeBayar"]').forEach((radio) => {
+    radio.addEventListener('change', renderDetailMetodeBayar);
 });
 
-document.getElementById('btnBackToDetail').addEventListener('click', () => {
-    viewBookingForm.classList.add('sembunyi');
-    viewDetailWisata.classList.remove('sembunyi');
-});
+const btnOpenBooking = document.getElementById('btnOpenBooking');
+if (btnOpenBooking) {
+    btnOpenBooking.addEventListener('click', () => {
+        viewDetailWisata.classList.add('sembunyi');
+        viewBookingForm.classList.remove('sembunyi');
+        document.getElementById('bookingSubtitle').textContent = wisataTerpilih.nama;
+        document.getElementById('bookTanggal').valueAsDate = new Date();
+        if (currentUser) {
+            document.getElementById('bookNama').value = currentUser.nama;
+            if (currentUser.email && document.getElementById('bookEmail')) {
+                document.getElementById('bookEmail').value = currentUser.email;
+            }
+        }
+        hitungTotalBooking();
+    });
+}
 
-document.getElementById('formBookingWisata').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const total = hitungTotalBooking();
-    const kode = 'LMB-' + Math.floor(100000 + Math.random() * 900000);
-    const metode = document.querySelector('input[name="metodeBayar"]:checked').value;
-    const opsiKendaraan = bookKendaraan.options[bookKendaraan.selectedIndex].text;
+const btnBackToDetail = document.getElementById('btnBackToDetail');
+if (btnBackToDetail) {
+    btnBackToDetail.addEventListener('click', () => {
+        viewBookingForm.classList.add('sembunyi');
+        viewDetailWisata.classList.remove('sembunyi');
+    });
+}
 
-    document.getElementById('strukKode').textContent = kode;
-    document.getElementById('strukWaktu').textContent = new Date().toLocaleString('id-ID');
-    document.getElementById('strukWisata').textContent = wisataTerpilih.nama;
-    document.getElementById('strukNama').textContent = document.getElementById('bookNama').value;
-    document.getElementById('strukHp').textContent = document.getElementById('bookHp').value;
-    document.getElementById('strukAlamat').textContent = document.getElementById('bookAlamat').value;
-    document.getElementById('strukTanggal').textContent = document.getElementById('bookTanggal').value;
-    document.getElementById('strukJumlah').textContent = `${bookJumlah.value} Orang`;
-    document.getElementById('strukKendaraan').textContent = opsiKendaraan;
-    document.getElementById('strukMetode').textContent = metode;
-    document.getElementById('strukTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+// FORM BOOKING DISUBMIT & KIRIM KE SUPABASE
+const formBookingWisata = document.getElementById('formBookingWisata');
+if (formBookingWisata) {
+    formBookingWisata.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const total = hitungTotalBooking();
+        const kode = 'LMB-' + Math.floor(100000 + Math.random() * 900000);
+        const metode = document.querySelector('input[name="metodeBayar"]:checked').value;
+        const opsiKendaraan = bookKendaraan.options[bookKendaraan.selectedIndex].text;
 
-    viewBookingForm.classList.add('sembunyi');
-    viewReceipt.classList.remove('sembunyi');
-});
+        const dataBookingBaru = {
+            kode_booking: kode,
+            nama_pemesan: document.getElementById('bookNama').value,
+            no_hp: document.getElementById('bookHp').value,
+            email: document.getElementById('bookEmail').value.trim(),
+            tanggal_kunjungan: document.getElementById('bookTanggal').value,
+            nama_wisata: wisataTerpilih.nama,
+            jumlah_orang: parseInt(bookJumlah.value, 10),
+            total_bayar: total,
+            metode_bayar: metode,
+            status: 'Menunggu Verifikasi'
+        };
 
-document.getElementById('btnDoneReceipt').addEventListener('click', () => {
-    wisataModal.classList.remove('buka');
-});
+        const { error } = await _supabase.from('bookings').insert([dataBookingBaru]);
+        if (error) {
+            console.error('Gagal menyimpan booking:', error.message);
+            alert('Gagal memproses pemesanan ke database.');
+            return;
+        }
 
-// 6. TOMBOL "TANYA WISATA" -> OTOMATIS BUKA CHATBOT LOMBOK24JAMSUPPORT
-document.getElementById('btnTanyaWisata').addEventListener('click', () => {
-    if (!wisataTerpilih) return;
-    wisataModal.classList.remove('buka');
-    chatbotWindow.classList.add('buka');
-    kirimPesanKeBot(`Tolong jelaskan lengkap tentang ${wisataTerpilih.nama}`);
-});
+        document.getElementById('strukKode').textContent = kode;
+        if (document.getElementById('strukWaktu')) document.getElementById('strukWaktu').textContent = new Date().toLocaleString('id-ID');
+        document.getElementById('strukWisata').textContent = wisataTerpilih.nama;
+        document.getElementById('strukNama').textContent = dataBookingBaru.nama_pemesan;
+        if (document.getElementById('strukHp')) document.getElementById('strukHp').textContent = dataBookingBaru.no_hp;
+        if (document.getElementById('strukAlamat')) document.getElementById('strukAlamat').textContent = document.getElementById('bookAlamat')?.value || '-';
+        if (document.getElementById('strukTanggal')) document.getElementById('strukTanggal').textContent = dataBookingBaru.tanggal_kunjungan;
+        if (document.getElementById('strukJumlah')) document.getElementById('strukJumlah').textContent = `${dataBookingBaru.jumlah_orang} Orang`;
+        if (document.getElementById('strukKendaraan')) document.getElementById('strukKendaraan').textContent = opsiKendaraan;
+        if (document.getElementById('strukMetode')) document.getElementById('strukMetode').textContent = metode;
+        document.getElementById('strukTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
 
-// 7. FITUR LOGIN / BUAT AKUN (IN-MEMORY TEMPORARY DATABASE)
-const tempUsersDB = [
-    { username: 'admin', password: '123', passAlt: 'admin123', nama: 'Administrator Lombok', role: 'Admin' },
-    { username: 'user', password: '123', passAlt: 'user123', nama: 'Wisatawan Nusantara', role: 'Pengguna' }
-];
+        viewBookingForm.classList.add('sembunyi');
+        viewReceipt.classList.remove('sembunyi');
+    });
+}
+
+const btnDoneReceipt = document.getElementById('btnDoneReceipt');
+if (btnDoneReceipt) {
+    btnDoneReceipt.addEventListener('click', () => {
+        wisataModal.classList.remove('buka');
+    });
+}
+
+// 6. TOMBOL "TANYA WISATA"
+const btnTanyaWisata = document.getElementById('btnTanyaWisata');
+if (btnTanyaWisata) {
+    btnTanyaWisata.addEventListener('click', () => {
+        if (!wisataTerpilih) return;
+        wisataModal.classList.remove('buka');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        if (chatbotWindow) chatbotWindow.classList.add('buka');
+    });
+}
+
+// 7. FITUR AUTH (LOGIN, REGISTER & LUPA PASSWORD SUPABASE)
 let currentUser = null;
-
 const authModal = document.getElementById('authModal');
 const authArea = document.getElementById('authArea');
+const authTabsContainer = document.getElementById('authTabsContainer');
 const formLogin = document.getElementById('formLogin');
 const formRegister = document.getElementById('formRegister');
 const tabLogin = document.getElementById('tabLogin');
 const tabRegister = document.getElementById('tabRegister');
 
+function perbaruiVisibilitasLupaPassword() {
+    const btnLupa = document.getElementById('btnLupaPassword');
+    if (!btnLupa || !formLogin) return;
+    const sedangDiLogin = !formLogin.classList.contains('sembunyi');
+    btnLupa.style.display = sedangDiLogin ? 'block' : 'none';
+}
+
+function tampilkanFormAuth(targetForm) {
+    [
+        formLogin,
+        formRegister,
+        document.getElementById('boxLupaPassword'),
+        document.getElementById('boxPasswordBaru'),
+        document.getElementById('boxRegisterSukses')
+    ].forEach(el => {
+        if (!el) return;
+        if (el.id === 'boxLupaPassword' || el.id === 'boxPasswordBaru') {
+            el.style.display = 'none';
+        } else {
+            el.classList.add('sembunyi');
+        }
+    });
+
+    if (targetForm) {
+        if (targetForm.id === 'boxLupaPassword' || targetForm.id === 'boxPasswordBaru') {
+            targetForm.style.display = 'block';
+        } else {
+            targetForm.classList.remove('sembunyi');
+        }
+    }
+
+    if (authTabsContainer) {
+        const sembunyikanTab = targetForm && (
+            targetForm.id === 'boxLupaPassword' ||
+            targetForm.id === 'boxPasswordBaru' ||
+            targetForm.id === 'boxRegisterSukses'
+        );
+        authTabsContainer.style.display = sembunyikanTab ? 'none' : 'flex';
+    }
+
+    perbaruiVisibilitasLupaPassword();
+}
+
+function siapkanUIResetPassword() {
+    if (!authModal) return;
+    const modalCard = authModal.querySelector('.modal-box, .modal-content, .auth-card') || authModal;
+
+    if (formLogin && !document.getElementById('btnLupaPassword')) {
+        const btnLupa = document.createElement('button');
+        btnLupa.type = 'button';
+        btnLupa.id = 'btnLupaPassword';
+        btnLupa.textContent = 'Lupa Password? Kirim Link ke Email';
+        btnLupa.style.cssText = 'background:none;border:none;color:#2563eb;cursor:pointer;font-size:0.85rem;margin:0 0 12px 0;text-decoration:underline;display:block;width:100%;text-align:right;';
+
+        const btnSubmitLogin = formLogin.querySelector('button[type="submit"]');
+        if (btnSubmitLogin) {
+            formLogin.insertBefore(btnLupa, btnSubmitLogin);
+        } else {
+            formLogin.appendChild(btnLupa);
+        }
+
+        btnLupa.addEventListener('click', () => {
+            tampilkanFormAuth(document.getElementById('boxLupaPassword'));
+        });
+    }
+
+    if (!document.getElementById('boxLupaPassword')) {
+        const boxLupa = document.createElement('div');
+        boxLupa.id = 'boxLupaPassword';
+        boxLupa.style.cssText = 'display:none;margin-top:12px;';
+        boxLupa.innerHTML = `
+            <h4 style="margin-bottom:8px;">Reset Password via Email</h4>
+            <p style="font-size:0.85rem;color:#555;margin-bottom:10px;">Masukkan email akun kamu. Kami akan mengirimkan tautan perbaikan password.</p>
+            <div class="form-group">
+                <label>Email Terdaftar</label>
+                <input type="email" id="resetEmailInput" placeholder="contoh@email.com" required style="width:100%;padding:8px;margin-top:4px;border:1px solid #cbd5e1;border-radius:6px;">
+            </div>
+            <p id="resetEmailMsg" style="font-size:0.85rem;margin:8px 0;min-height:18px;"></p>
+            <button type="button" id="btnKirimLinkReset" class="btn-submit-booking" style="width:100%;padding:10px;cursor:pointer;">Kirim Link Reset Password</button>
+            <button type="button" id="btnKembaliKeLogin" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:0.85rem;margin-top:10px;width:100%;text-align:center;">← Kembali ke Login</button>
+        `;
+        modalCard.appendChild(boxLupa);
+
+        document.getElementById('btnKembaliKeLogin').addEventListener('click', () => {
+            if (tabLogin) tabLogin.classList.add('aktif');
+            if (tabRegister) tabRegister.classList.remove('aktif');
+            tampilkanFormAuth(formLogin);
+        });
+
+        document.getElementById('btnKirimLinkReset').addEventListener('click', async () => {
+            const emailInput = document.getElementById('resetEmailInput');
+            const msgEl = document.getElementById('resetEmailMsg');
+            const btnKirim = document.getElementById('btnKirimLinkReset');
+            const email = emailInput.value.trim();
+
+            if (!email) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = 'Masukkan alamat email terlebih dahulu.';
+                return;
+            }
+
+            btnKirim.disabled = true;
+            btnKirim.textContent = 'Mengirim link...';
+            msgEl.style.color = '#334155';
+            msgEl.textContent = '';
+
+            const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+            const { error } = await _supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: redirectUrl
+            });
+
+            btnKirim.disabled = false;
+            btnKirim.textContent = 'Kirim Link Reset Password';
+
+            if (error) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = `Gagal mengirim link: ${error.message}`;
+            } else {
+                msgEl.style.color = '#16a34a';
+                msgEl.textContent = 'Link perbaikan password sudah dikirim ke email kamu! Cek Inbox atau folder Spam.';
+            }
+        });
+    }
+
+    if (!document.getElementById('boxPasswordBaru')) {
+        const boxBaru = document.createElement('div');
+        boxBaru.id = 'boxPasswordBaru';
+        boxBaru.style.cssText = 'display:none;margin-top:12px;';
+        boxBaru.innerHTML = `
+            <h4 style="margin-bottom:8px;">Buat Password Baru</h4>
+            <p style="font-size:0.85rem;color:#555;margin-bottom:10px;">Masukkan password baru untuk akun kamu.</p>
+            <div class="form-group">
+                <label>Password Baru (min. 6 karakter)</label>
+                <input type="password" id="newPasswordInput" placeholder="Masukkan password baru" required style="width:100%;padding:8px;margin-top:4px;border:1px solid #cbd5e1;border-radius:6px;">
+            </div>
+            <p id="newPasswordMsg" style="font-size:0.85rem;margin:8px 0;min-height:18px;"></p>
+            <button type="button" id="btnSimpanPasswordBaru" class="btn-submit-booking" style="width:100%;padding:10px;cursor:pointer;">Simpan Password Baru</button>
+        `;
+        modalCard.appendChild(boxBaru);
+
+        document.getElementById('btnSimpanPasswordBaru').addEventListener('click', async () => {
+            const newPass = document.getElementById('newPasswordInput').value.trim();
+            const msgEl = document.getElementById('newPasswordMsg');
+            const btnSimpan = document.getElementById('btnSimpanPasswordBaru');
+
+            if (newPass.length < 6) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = 'Password minimal 6 karakter.';
+                return;
+            }
+
+            btnSimpan.disabled = true;
+            btnSimpan.textContent = 'Menyimpan...';
+
+            const { error } = await _supabase.auth.updateUser({ password: newPass });
+
+            btnSimpan.disabled = false;
+            btnSimpan.textContent = 'Simpan Password Baru';
+
+            if (error) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = `Gagal memperbarui password: ${error.message}`;
+            } else {
+                msgEl.style.color = '#16a34a';
+                msgEl.textContent = 'Password berhasil diperbarui! Silakan gunakan password baru untuk login.';
+                setTimeout(() => {
+                    if (tabLogin) tabLogin.classList.add('aktif');
+                    if (tabRegister) tabRegister.classList.remove('aktif');
+                    tampilkanFormAuth(formLogin);
+                }, 1500);
+            }
+        });
+    }
+
+    perbaruiVisibilitasLupaPassword();
+}
+siapkanUIResetPassword();
+
+const btnLanjutLoginDariSukses = document.getElementById('btnLanjutLoginDariSukses');
+if (btnLanjutLoginDariSukses) {
+    btnLanjutLoginDariSukses.addEventListener('click', () => {
+        if (tabLogin) tabLogin.classList.add('aktif');
+        if (tabRegister) tabRegister.classList.remove('aktif');
+        tampilkanFormAuth(formLogin);
+    });
+}
+
 function renderAuthNavbar() {
+    if (!authArea) return;
     if (currentUser) {
+        const tombolTiketSaya = currentUser.role !== 'Admin'
+            ? `<button class="btn-auth" id="btnOpenMyTickets" type="button" style="margin-right:6px;">🎟️ Tiket Saya</button>`
+            : '';
+
         authArea.innerHTML = `
             <div class="user-pill">
+                ${tombolTiketSaya}
                 <span>👤 ${currentUser.nama} (${currentUser.role})</span>
                 <button class="btn-logout" id="btnLogout" type="button">Keluar</button>
             </div>
         `;
-        document.getElementById('btnLogout').addEventListener('click', () => {
-            currentUser = null;
-            renderAuthNavbar();
+        document.getElementById('btnLogout').addEventListener('click', async () => {
+            await _supabase.auth.signOut();
+            await sinkronkanUserDariAuth(null);
         });
     } else {
         authArea.innerHTML = `<button class="btn-auth" id="btnOpenAuth" type="button">👤 Login / Daftar</button>`;
-        document.getElementById('btnOpenAuth').addEventListener('click', () => authModal.classList.add('buka'));
+        const btnOpenAuth = document.getElementById('btnOpenAuth');
+        if (btnOpenAuth) {
+            btnOpenAuth.addEventListener('click', () => {
+                if (tabLogin) tabLogin.classList.add('aktif');
+                if (tabRegister) tabRegister.classList.remove('aktif');
+                tampilkanFormAuth(formLogin);
+                if (authModal) authModal.classList.add('buka');
+            });
+        }
     }
 }
 renderAuthNavbar();
 
-document.getElementById('closeAuthModal').addEventListener('click', () => authModal.classList.remove('buka'));
+const closeAuthModal = document.getElementById('closeAuthModal');
+if (closeAuthModal && authModal) {
+    closeAuthModal.addEventListener('click', () => authModal.classList.remove('buka'));
+}
 
-tabLogin.addEventListener('click', () => {
-    tabLogin.classList.add('aktif');
-    tabRegister.classList.remove('aktif');
-    formLogin.classList.remove('sembunyi');
-    formRegister.classList.add('sembunyi');
-});
+if (tabLogin && tabRegister) {
+    tabLogin.addEventListener('click', () => {
+        tabLogin.classList.add('aktif');
+        tabRegister.classList.remove('aktif');
+        tampilkanFormAuth(formLogin);
+    });
 
-tabRegister.addEventListener('click', () => {
-    tabRegister.classList.add('aktif');
-    tabLogin.classList.remove('aktif');
-    formRegister.classList.remove('sembunyi');
-    formLogin.classList.add('sembunyi');
-});
+    tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('aktif');
+        tabLogin.classList.remove('aktif');
+        tampilkanFormAuth(formRegister);
+    });
+}
 
-formLogin.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const u = document.getElementById('loginUser').value.trim();
-    const p = document.getElementById('loginPass').value.trim();
-    const found = tempUsersDB.find(acc => acc.username.toLowerCase() === u.toLowerCase() && (acc.password === p || acc.passAlt === p));
-
-    if (found) {
-        currentUser = found;
-        authModal.classList.remove('buka');
+async function sinkronkanUserDariAuth(user) {
+    const btnAdmin = document.getElementById('btnOpenAdmin');
+    if (!user) {
+        currentUser = null;
         renderAuthNavbar();
-    } else {
-        document.getElementById('authMsg').textContent = 'Username atau password salah! Coba admin / admin123';
-    }
-});
-
-formRegister.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nama = document.getElementById('regNama').value.trim();
-    const username = document.getElementById('regUser').value.trim();
-    const password = document.getElementById('regPass').value.trim();
-
-    if (tempUsersDB.some(acc => acc.username.toLowerCase() === username.toLowerCase())) {
-        document.getElementById('regMsg').textContent = 'Username sudah terdaftar di sesi ini!';
+        if (btnAdmin) btnAdmin.style.display = 'none';
         return;
     }
 
-    const userBaru = { username, password, passAlt: password, nama, role: 'Pengguna' };
-    tempUsersDB.push(userBaru);
-    currentUser = userBaru;
-    authModal.classList.remove('buka');
+    const { data: profileData } = await _supabase
+        .from('profiles')
+        .select('nama, role')
+        .eq('id', user.id)
+        .single();
+
+    currentUser = {
+        id: user.id,
+        email: user.email,
+        nama: profileData ? profileData.nama : 'Pengguna',
+        role: profileData ? profileData.role : 'Pengguna'
+    };
+
     renderAuthNavbar();
+    aktifkanRealtimeBookings();
+
+    if (currentUser.role === 'Admin') {
+        if (btnAdmin) btnAdmin.style.display = 'inline-block';
+        perbaruiBadgeNotifAdmin();
+    } else if (btnAdmin) {
+        btnAdmin.style.display = 'none';
+    }
+}
+
+(async () => {
+    const { data } = await _supabase.auth.getSession();
+    if (data && data.session && data.session.user) {
+        await sinkronkanUserDariAuth(data.session.user);
+    }
+})();
+
+_supabase.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+        siapkanUIResetPassword();
+        if (authModal) authModal.classList.add('buka');
+        tampilkanFormAuth(document.getElementById('boxPasswordBaru'));
+    } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        await sinkronkanUserDariAuth(session ? session.user : null);
+    } else if (event === 'SIGNED_OUT') {
+        await sinkronkanUserDariAuth(null);
+    }
 });
 
+if (formLogin) {
+    formLogin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginUser').value.trim();
+        const password = document.getElementById('loginPass').value.trim();
+        const authMsg = document.getElementById('authMsg');
+
+        const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+            if (authMsg) authMsg.textContent = error.message || 'Email atau password salah!';
+            return;
+        }
+
+        if (data.user) {
+            if (authMsg) authMsg.textContent = '';
+            authModal.classList.remove('buka');
+            await sinkronkanUserDariAuth(data.user);
+        }
+    });
+}
+
+if (formRegister) {
+    formRegister.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nama = document.getElementById('regNama').value.trim();
+        const email = document.getElementById('regUser').value.trim();
+        const password = document.getElementById('regPass').value.trim();
+        const regMsg = document.getElementById('regMsg');
+
+        const { data: authData, error: authError } = await _supabase.auth.signUp({ email, password });
+        if (authError) {
+            if (regMsg) regMsg.textContent = authError.message;
+            return;
+        }
+
+        if (authData.user) {
+            const { error: profileError } = await _supabase
+                .from('profiles')
+                .insert([{ id: authData.user.id, nama: nama, role: 'Pengguna' }]);
+
+            if (profileError) {
+                if (regMsg) regMsg.textContent = profileError.message;
+            } else {
+                const infoAkunBaru = document.getElementById('infoAkunBaru');
+                const boxRegisterSukses = document.getElementById('boxRegisterSukses');
+                if (infoAkunBaru) {
+                    infoAkunBaru.textContent = `Selamat datang, ${nama}! Akun (${email}) sudah terdaftar.`;
+                }
+                if (boxRegisterSukses) {
+                    tampilkanFormAuth(boxRegisterSukses);
+                } else if (tabLogin) {
+                    alert('Pendaftaran berhasil! Silakan login.');
+                    tabLogin.click();
+                }
+            }
+        }
+    });
+}
+
 // =====================================================================
-// ==== 8. CHATBOT AI GEMINI + LIVE CHAT 2 ARAH CS VIA TELEGRAM     ====
+// 8. CHATBOT AI GEMINI, TIKET SAYA & DASHBOARD ADMIN SUPABASE
 // =====================================================================
 
+let bookingsRealtimeChannel = null;
+
+function pastikanModalTiketSaya() {
+    if (document.getElementById('myTicketsModal')) return;
+    const modalDiv = document.createElement('div');
+    modalDiv.className = 'modal-backdrop';
+    modalDiv.id = 'myTicketsModal';
+    modalDiv.innerHTML = `
+        <div class="modal-box" style="max-width: 820px; padding: 28px;">
+            <button class="modal-close" id="closeMyTicketsModal">×</button>
+            <h2 style="color:var(--biru); margin-bottom:6px;">🎟️ Tiket & Status Pembayaran Saya</h2>
+            <p style="margin:0 0 16px; font-size:0.9rem; color:#555;">Pantau status validasi pembayaran tiket wisata kamu secara real-time.</p>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.86rem;">
+                    <thead>
+                        <tr style="background:var(--biru); color:#fff;">
+                            <th style="padding:10px;">Kode</th>
+                            <th style="padding:10px;">Destinasi</th>
+                            <th style="padding:10px;">Kunjungan</th>
+                            <th style="padding:10px;">Total</th>
+                            <th style="padding:10px;">Status Validasi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelTiketUser">
+                        <tr><td colspan="5" style="text-align:center; padding:14px;">Memuat tiket...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modalDiv);
+}
+
+async function muatTiketSaya() {
+    pastikanModalTiketSaya();
+    const tbody = document.getElementById('tabelTiketUser');
+    if (!tbody || !currentUser || !currentUser.email || currentUser.role === 'Admin') return;
+
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:14px;">Memuat tiket...</td></tr>`;
+
+    const { data: tiketList, error } = await _supabase
+        .from('bookings')
+        .select('*')
+        .eq('email', currentUser.email)
+        .order('created_at', { ascending: false });
+
+    if (error || !tiketList || tiketList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:14px;">Belum ada riwayat pemesanan untuk email ${currentUser.email}.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = '';
+    tiketList.forEach((t) => {
+        const statusTeks = String(t.status || '');
+        const isACC = statusTeks.toLowerCase().includes('lunas') || statusTeks.toLowerCase().includes('acc');
+        const isDitolak = statusTeks.toLowerCase().includes('tolak');
+
+        let badgeStyle = 'background:#fef3c7; color:#d97706;';
+        let labelStatus = `⏳ ${t.status}`;
+        if (isACC) {
+            badgeStyle = 'background:#dcfce7; color:#15803d;';
+            labelStatus = `✅ Tervalidasi (${t.status})`;
+        } else if (isDitolak) {
+            badgeStyle = 'background:#fee2e2; color:#dc2626;';
+            labelStatus = `❌ ${t.status}`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #e2e8f0';
+        tr.innerHTML = `
+            <td style="padding:10px;"><strong>${t.kode_booking}</strong></td>
+            <td style="padding:10px;">${t.nama_wisata}<br><small style="color:#64748b;">${t.jumlah_orang} Orang</small></td>
+            <td style="padding:10px;">${t.tanggal_kunjungan || '-'}</td>
+            <td style="padding:10px;"><strong>Rp ${Number(t.total_bayar).toLocaleString('id-ID')}</strong></td>
+            <td style="padding:10px;"><span style="${badgeStyle} padding:4px 8px; border-radius:6px; font-weight:700; font-size:0.76rem; display:inline-block;">${labelStatus}</span></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+async function perbaruiBadgeNotifAdmin() {
+    const btnAdmin = document.getElementById('btnOpenAdmin');
+    if (!btnAdmin || !currentUser || currentUser.role !== 'Admin') return;
+
+    const { count, error } = await _supabase
+        .from('bookings')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'Menunggu Verifikasi');
+
+    const jumlahPending = (!error && count) ? count : 0;
+    if (jumlahPending > 0) {
+        btnAdmin.innerHTML = `📊 Admin <span style="background:#dc2626; color:#fff; padding:2px 7px; border-radius:999px; font-size:0.75rem; margin-left:4px;">${jumlahPending}</span>`;
+    } else {
+        btnAdmin.innerHTML = `📊 Admin`;
+    }
+}
+
+function aktifkanRealtimeBookings() {
+    if (bookingsRealtimeChannel) return;
+    bookingsRealtimeChannel = _supabase
+        .channel('bookings-realtime-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+            if (currentUser && currentUser.role === 'Admin') {
+                perbaruiBadgeNotifAdmin();
+                const adminModalEl = document.getElementById('adminModal');
+                if (adminModalEl && adminModalEl.classList.contains('buka')) {
+                    muatDataAdminDashboard();
+                }
+            }
+            const myTicketsModalEl = document.getElementById('myTicketsModal');
+            if (myTicketsModalEl && myTicketsModalEl.classList.contains('buka') && currentUser && currentUser.role !== 'Admin') {
+                muatTiketSaya();
+            }
+        })
+        .subscribe();
+}
+
+async function validasiBookingAdmin(bookingId, statusBaru) {
+    const { error } = await _supabase
+        .from('bookings')
+        .update({ status: statusBaru })
+        .eq('id', bookingId);
+
+    if (error) {
+        alert('Gagal memperbarui status pembayaran: ' + error.message);
+        return;
+    }
+
+    await muatDataAdminDashboard();
+    await perbaruiBadgeNotifAdmin();
+}
+
+async function muatDataAdminDashboard() {
+    const tbody = document.getElementById('tabelDataBookingAdmin');
+    const banner = document.getElementById('adminNotifBanner');
+    if (!tbody) return;
+
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px;">Memuat data...</td></tr>`;
+
+    const { data: bookings, error } = await _supabase
+        .from('bookings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error || !bookings || bookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px;">Belum ada data pemesanan.</td></tr>`;
+        if (banner) banner.textContent = '✅ Tidak ada antrean pembayaran.';
+        return;
+    }
+
+    const totalPending = bookings.filter(b => b.status === 'Menunggu Verifikasi').length;
+    if (banner) {
+        if (totalPending > 0) {
+            banner.style.background = '#fef3c7';
+            banner.style.color = '#b45309';
+            banner.textContent = `🔔 ${totalPending} pembayaran baru menunggu validasi (ACC)!`;
+        } else {
+            banner.style.background = '#dcfce7';
+            banner.style.color = '#15803d';
+            banner.textContent = '✅ Semua pembayaran sudah tervalidasi.';
+        }
+    }
+
+    tbody.innerHTML = '';
+    bookings.forEach((item, index) => {
+        const isPending = item.status === 'Menunggu Verifikasi';
+        const isDitolak = item.status === 'Ditolak';
+
+        let badgeStyle = 'background:#dcfce7; color:#16a34a;';
+        if (isPending) badgeStyle = 'background:#fef3c7; color:#d97706;';
+        if (isDitolak) badgeStyle = 'background:#fee2e2; color:#dc2626;';
+
+        const tr = document.createElement('tr');
+        tr.style.borderBottom = '1px solid #e2e8f0';
+        if (isPending) tr.style.background = '#fffbeb';
+
+        tr.innerHTML = `
+            <td style="padding:10px;">${index + 1}</td>
+            <td style="padding:10px;"><strong>${item.kode_booking}</strong></td>
+            <td style="padding:10px;">${item.nama_pemesan}<br><small style="color:#64748b;">${item.no_hp}</small></td>
+            <td style="padding:10px;">${item.nama_wisata}<br><small style="color:#64748b;">${item.jumlah_orang} Orang · ${item.tanggal_kunjungan || '-'}</small></td>
+            <td style="padding:10px;"><strong>Rp ${Number(item.total_bayar).toLocaleString('id-ID')}</strong><br><small style="color:#64748b;">${item.metode_bayar || '-'}</small></td>
+            <td style="padding:10px;"><span style="${badgeStyle} padding:4px 8px; border-radius:6px; font-weight:bold; font-size:0.75rem; display:inline-block;">${item.status}</span></td>
+            <td style="padding:10px; text-align:center;">
+                ${isPending ? `
+                    <button type="button" class="btn-acc-booking" data-id="${item.id}" style="background:#16a34a; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:600; font-size:0.78rem; cursor:pointer; margin-right:4px;">✅ ACC</button>
+                    <button type="button" class="btn-tolak-booking" data-id="${item.id}" style="background:#dc2626; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:600; font-size:0.78rem; cursor:pointer;">❌ Tolak</button>
+                ` : `<span style="color:#64748b; font-size:0.8rem;">Tervalidasi</span>`}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.btn-acc-booking').forEach(btn => {
+        btn.addEventListener('click', () => validasiBookingAdmin(btn.dataset.id, 'Lunas (ACC)'));
+    });
+    tbody.querySelectorAll('.btn-tolak-booking').forEach(btn => {
+        btn.addEventListener('click', () => validasiBookingAdmin(btn.dataset.id, 'Ditolak'));
+    });
+}
+
+document.addEventListener('click', (e) => {
+    const targetOpen = e.target.closest('#btnOpenAdmin');
+    const targetClose = e.target.closest('#closeAdminModal');
+    const adminModalEl = document.getElementById('adminModal');
+
+    if (targetOpen && adminModalEl) {
+        adminModalEl.classList.add('buka');
+        muatDataAdminDashboard();
+    }
+
+    if (targetClose && adminModalEl) {
+        adminModalEl.classList.remove('buka');
+    }
+
+    const btnMyTickets = e.target.closest('#btnOpenMyTickets');
+    const btnCloseMyTickets = e.target.closest('#closeMyTicketsModal');
+    const modalMyTickets = document.getElementById('myTicketsModal');
+
+    if (btnMyTickets && currentUser && currentUser.role !== 'Admin') {
+        pastikanModalTiketSaya();
+        const modalEl = document.getElementById('myTicketsModal');
+        if (modalEl) modalEl.classList.add('buka');
+        muatTiketSaya();
+    }
+
+    if (btnCloseMyTickets && modalMyTickets) {
+        modalMyTickets.classList.remove('buka');
+    }
+});
+
+// Chatbot UI Handler
 const chatbotToggle = document.getElementById('chatbotToggle');
 const chatbotWindow = document.getElementById('chatbotWindow');
 const chatbotClose = document.getElementById('chatbotClose');
 const chatbotMessages = document.getElementById('chatbotMessages');
 const chatbotForm = document.getElementById('chatbotForm');
 const chatbotInput = document.getElementById('chatbotInput');
-
-// State untuk sesi Live CS Manusia (Selalu buat sesi baru setiap komplain dimulai)
-let modeLiveCS = false;
-let timerPollingCS = null;
-let lastTelegramMsgId = 0;
-let sessionStartTime = 0;
-let sessionIdCS = '';
-
-function buatSessionIdBaru() {
-    sessionIdCS = 'CS' + Math.floor(10000 + Math.random() * 90000);
-    sessionStartTime = Math.floor(Date.now() / 1000) - 5;
-    lastTelegramMsgId = 0;
-}
 
 if (chatbotToggle && chatbotWindow && chatbotClose) {
     chatbotToggle.addEventListener('click', () => chatbotWindow.classList.toggle('buka'));
@@ -431,150 +1042,43 @@ function tambahBubbleChat(teks, pengirim = 'bot') {
     const div = document.createElement('div');
     div.className = `chat-bubble ${pengirim}`;
     div.innerHTML = teks.replace(/\n/g, '<br>');
-    chatbotMessages.appendChild(div);
-    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    if (chatbotMessages) {
+        chatbotMessages.appendChild(div);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
     return div;
 }
 
 tambahBubbleChat(
-    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️.\nSaya asisten virtual Anda. Silakan tanya seputar wisata Lombok, atau ketik <strong>"CS" / "Komplain"</strong> jika butuh terhubung langsung dengan Admin CS Manusia di ruang chat ini!`
+    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok!`
 );
-
-function bukaWisataDariChat(idWisata) {
-    fokusKeKartuWisata(idWisata);
-    setTimeout(() => {
-        bukaModalDetail(idWisata);
-    }, 600);
-}
-
-// Deteksi apakah user sedang komplain atau mengalami kendala
-function cekButuhCSManusia(pesan) {
-    const teks = pesan.toLowerCase();
-    const kataKunciMasalah = [
-        'kendala', 'komplain', 'masalah', 'problem', 'gagal', 'error', 'eror',
-        'bayar', 'pembayaran', 'refund', 'uang kembali', 'struk',
-        'tiket tidak', 'belum masuk', 'cs', 'customer service',
-        'admin', 'manusia', 'orang asli', 'bantuan', 'tolong'
-    ];
-    return kataKunciMasalah.some(kata => teks.includes(kata));
-}
-
-// Mengaktifkan Mode Live Chat CS Manusia dengan Sesi Baru
-function aktifkanModeLiveCS(pesanAwalUser = '') {
-    if (!modeLiveCS) {
-        modeLiveCS = true;
-        buatSessionIdBaru(); // Otomatis generate ID Sesi baru setiap kali masuk mode CS!
-
-        tambahBubbleChat(
-            `🔔 <strong>Mode Live CS Aktif (ID: #${sessionIdCS})</strong><br>` +
-            `Anda kini terhubung langsung dengan <strong>Customer Service Manusia</strong> kami. Pesan Anda telah diteruskan ke HP Admin, mohon tunggu balasan di ruang chat ini.<br>` +
-            `<button onclick="matikanModeLiveCS()" style="margin-top:8px; background:#e74c3c; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:0.8rem;">❌ Akhiri Sesi CS & Kembali ke AI</button>`,
-            'bot'
-        );
-
-        if (timerPollingCS) clearInterval(timerPollingCS);
-        timerPollingCS = setInterval(cekBalasanDariTelegram, 3000);
-    }
-
-    if (pesanAwalUser) {
-        kirimPesanKeTelegram(pesanAwalUser);
-    }
-}
-
-function matikanModeLiveCS() {
-    modeLiveCS = false;
-    if (timerPollingCS) clearInterval(timerPollingCS);
-    sessionIdCS = '';
-    tambahBubbleChat(`✅ Sesi dengan CS Manusia telah diakhiri. Anda kembali terhubung dengan Asisten AI Lombok24jamSupport.`, 'bot');
-}
-
-async function kirimPesanKeTelegram(pesanUser) {
-    const namaUser = currentUser ? currentUser.nama : 'Pengunjung Web';
-    try {
-        const res = await fetch('/api/cs-telegram', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                sessionId: sessionIdCS,
-                nama: namaUser,
-                message: pesanUser
-            })
-        });
-        if (!res.ok) {
-            tambahBubbleChat(`⚠️ Gagal meneruskan pesan ke Telegram CS. Pastikan token sudah diatur.`, 'bot');
-        }
-    } catch (err) {
-        console.error(err);
-    }
-}
-
-async function cekBalasanDariTelegram() {
-    if (!modeLiveCS || !sessionIdCS) return;
-    try {
-        const res = await fetch(`/api/cs-telegram?sessionId=${sessionIdCS}&after=${lastTelegramMsgId}&since=${sessionStartTime}`);
-        if (!res.ok) return;
-        const data = await res.json();
-
-        if (data.replies && data.replies.length > 0) {
-            data.replies.forEach(item => {
-                if (item.id > lastTelegramMsgId) {
-                    lastTelegramMsgId = item.id;
-                    tambahBubbleChat(`👨‍💻 <strong>Admin CS:</strong><br>${item.text}`, 'bot');
-                }
-            });
-        }
-    } catch (err) {
-        console.error(err);
-    }
-}
 
 async function kirimPesanKeBot(pesanUser) {
     tambahBubbleChat(pesanUser, 'user');
-
-    // 1. Jika sedang dalam Mode Live CS, langsung kirim ke Telegram Admin
-    if (modeLiveCS) {
-        await kirimPesanKeTelegram(pesanUser);
-        return;
-    }
-
-    // 2. Jika terdeteksi komplain/kendala, otomatis alihkan ke Mode Live CS
-    if (cekButuhCSManusia(pesanUser)) {
-        aktifkanModeLiveCS(pesanUser);
-        return;
-    }
-
-    // 3. Jika pertanyaan wisata normal, dijawab oleh AI Gemini
-    const bubbleLoading = tambahBubbleChat('<em>⏳ Lombok24jamSupport sedang mengetik...</em>', 'bot');
+    const bubbleLoading = tambahBubbleChat('<em>⏳ Sedang mengetik...</em>', 'bot');
 
     try {
-        const katalogWisataUntukAI = daftarWisataData.map(w => 
-            `[ID:${w.id}] ${w.nama} | Kategori: ${w.kategoriLabel} | Lokasi: ${w.lokasiTeks} | Tiket: ${w.tiketList.join(', ')} | Deskripsi: ${w.deskripsi}`
+        const katalogWisataUntukAI = daftarWisataData.map(w =>
+            `[ID:${w.id}] ${w.nama} | Kategori: ${w.kategoriLabel} | Lokasi: ${w.lokasiTeks} | Tiket: ${w.tiketList.join(', ')}`
         ).join('\n');
 
         const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: pesanUser,
-                katalog: katalogWisataUntukAI
-            })
+            body: JSON.stringify({ message: pesanUser, katalog: katalogWisataUntukAI })
         });
 
         const data = await res.json();
-
         if (res.ok && data.reply) {
             bubbleLoading.innerHTML = data.reply.replace(/\n/g, '<br>');
-            if (data.auto_focus_id !== null && data.auto_focus_id !== undefined) {
-                fokusKeKartuWisata(data.auto_focus_id);
-            }
-            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            if (chatbotMessages) chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
             return;
         } else {
-            bubbleLoading.innerHTML = `⚠️ Kendala sistem AI. Ketik <strong>"CS"</strong> untuk berbicara langsung dengan Admin kami.`;
+            bubbleLoading.innerHTML = `⚠️ Kendala sistem AI.`;
         }
     } catch (err) {
         console.error(err);
-        bubbleLoading.innerHTML = `Maaf, terjadi kendala jaringan. Ketik <strong>"CS"</strong> untuk terhubung dengan Admin manusia.`;
+        bubbleLoading.innerHTML = `Maaf, terjadi kendala jaringan.`;
     }
 }
 
@@ -588,38 +1092,37 @@ if (chatbotForm && chatbotInput) {
     });
 }
 
-document.querySelectorAll('#chatbotTemplates button').forEach(btn => {
-    btn.addEventListener('click', () => {
-        kirimPesanKeBot(btn.dataset.prompt);
-    });
-});
-
-// 9. SLIDESHOW HERO & ANIMASI ANGKA KATEGORI (DARI KODE ASLI)
+// 9. SLIDESHOW HERO & ANIMASI ANGKA KATEGORI
 const slide = document.querySelectorAll('.slide');
 const titik = document.getElementById('titik');
 const keterangan = document.getElementById('keterangan');
 let aktif = 0, timer;
 
-slide.forEach((s, i) => {
-    const t = document.createElement('button');
-    t.setAttribute('aria-label', 'Foto ' + (i + 1));
-    t.addEventListener('click', () => { tampil(i); mulai(); });
-    titik.appendChild(t);
-});
+if (slide.length > 0 && titik) {
+    slide.forEach((s, i) => {
+        const t = document.createElement('button');
+        t.setAttribute('aria-label', 'Foto ' + (i + 1));
+        t.addEventListener('click', () => { tampil(i); mulai(); });
+        titik.appendChild(t);
+    });
+}
 
 function tampil(i) {
     aktif = i;
     slide.forEach((s, n) => s.classList.toggle('aktif', n === i));
-    titik.querySelectorAll('button').forEach((t, n) => t.classList.toggle('aktif', n === i));
-    keterangan.textContent = slide[i].dataset.nama;
+    const btns = titik ? titik.querySelectorAll('button') : [];
+    btns.forEach((t, n) => t.classList.toggle('aktif', n === i));
+    if (keterangan) keterangan.textContent = slide[i].dataset.nama;
 }
 
 function mulai() {
     clearInterval(timer);
     timer = setInterval(() => tampil((aktif + 1) % slide.length), 5500);
 }
-tampil(0);
-mulai();
+if (slide.length > 0) {
+    tampil(0);
+    mulai();
+}
 
 const pengamat = new IntersectionObserver((daftar) => {
     daftar.forEach((x) => {
