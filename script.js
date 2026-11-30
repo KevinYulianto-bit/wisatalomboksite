@@ -1023,28 +1023,36 @@ document.addEventListener('click', (e) => {
     if (btnCloseMyTickets && modalMyTickets) {
         modalMyTickets.classList.remove('buka');
     }
+
+    const toggleBtn = e.target.closest('#chatbotToggle');
+    const closeBtn = e.target.closest('#chatbotClose');
+    const templateBtn = e.target.closest('#chatbotTemplates button[data-prompt]');
+    const chatWin = document.getElementById('chatbotWindow');
+
+    if (toggleBtn && chatWin) {
+        chatWin.classList.toggle('buka');
+    }
+
+    if (closeBtn && chatWin) {
+        chatWin.classList.remove('buka');
+    }
+
+    if (templateBtn) {
+        if (chatWin) chatWin.classList.add('buka');
+        const promptTeks = templateBtn.dataset.prompt;
+        if (promptTeks) kirimPesanKeBot(promptTeks);
+    }
 });
 
 // Chatbot UI Handler
-const chatbotToggle = document.getElementById('chatbotToggle');
-const chatbotWindow = document.getElementById('chatbotWindow');
-const chatbotClose = document.getElementById('chatbotClose');
-const chatbotMessages = document.getElementById('chatbotMessages');
-const chatbotForm = document.getElementById('chatbotForm');
-const chatbotInput = document.getElementById('chatbotInput');
-
-if (chatbotToggle && chatbotWindow && chatbotClose) {
-    chatbotToggle.addEventListener('click', () => chatbotWindow.classList.toggle('buka'));
-    chatbotClose.addEventListener('click', () => chatbotWindow.classList.remove('buka'));
-}
-
 function tambahBubbleChat(teks, pengirim = 'bot') {
+    const msgContainer = document.getElementById('chatbotMessages');
     const div = document.createElement('div');
     div.className = `chat-bubble ${pengirim}`;
     div.innerHTML = teks.replace(/\n/g, '<br>');
-    if (chatbotMessages) {
-        chatbotMessages.appendChild(div);
-        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    if (msgContainer) {
+        msgContainer.appendChild(div);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
     }
     return div;
 }
@@ -1069,9 +1077,10 @@ async function kirimPesanKeBot(pesanUser) {
         });
 
         const data = await res.json();
+        const msgContainer = document.getElementById('chatbotMessages');
         if (res.ok && data.reply) {
             bubbleLoading.innerHTML = data.reply.replace(/\n/g, '<br>');
-            if (chatbotMessages) chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
             return;
         } else {
             bubbleLoading.innerHTML = `⚠️ Kendala sistem AI.`;
@@ -1082,15 +1091,17 @@ async function kirimPesanKeBot(pesanUser) {
     }
 }
 
-if (chatbotForm && chatbotInput) {
-    chatbotForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const teks = chatbotInput.value.trim();
-        if (!teks) return;
-        chatbotInput.value = '';
-        kirimPesanKeBot(teks);
-    });
-}
+document.addEventListener('submit', (e) => {
+    const formEl = e.target.closest('#chatbotForm');
+    if (!formEl) return;
+    e.preventDefault();
+    const inputEl = document.getElementById('chatbotInput');
+    if (!inputEl) return;
+    const teks = inputEl.value.trim();
+    if (!teks) return;
+    inputEl.value = '';
+    kirimPesanKeBot(teks);
+});
 
 // 9. SLIDESHOW HERO & ANIMASI ANGKA KATEGORI
 const slide = document.querySelectorAll('.slide');

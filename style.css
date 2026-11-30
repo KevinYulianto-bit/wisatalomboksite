@@ -10,38 +10,43 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     --krem-muda: #FFF7D6;
     --teks: #14284F;
     --putih: #FFFFFF;
-    }
-    
-    /* 1. DASAR HALAMAN */
-    html {
+}
+
+/* 1. DASAR HALAMAN */
+html {
     scroll-behavior: smooth;
     scroll-padding-top: 85px;
-    }
-    
-    body {
+}
+
+body {
     margin: 0;
+    padding-top: 72px;
     background: var(--krem-muda);
     color: var(--teks);
     font-family: 'Poppins', 'Segoe UI', Arial, sans-serif;
     line-height: 1.7;
-    }
-    
-    h2 {
+}
+
+h2 {
     color: var(--biru);
     font-size: 1.9rem;
     margin: 0 0 16px;
-    }
-    
-    .sembunyi {
+}
+
+.sembunyi {
     display: none !important;
-    }
-    
-    /* ======================================================
-    2. NAVBAR (Kiri: Logo | Tengah: Menu | Kanan: Search & Login)
-    ====================================================== */
-    .navbar {
-    position: sticky;
+}
+
+/* ======================================================
+2. NAVBAR (Kiri: Logo | Tengah: Menu | Kanan: Search & Login)
+====================================================== */
+.navbar {
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    box-sizing: border-box;
     z-index: 150;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -50,30 +55,30 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     padding: 12px 32px;
     background: var(--biru);
     box-shadow: 0 6px 22px rgba(20, 40, 79, 0.28);
-    }
-    
-    .nav-kiri {
+}
+
+.nav-kiri {
     justify-self: start;
-    }
-    
-    .logo {
+}
+
+.logo {
     color: var(--krem);
     font-size: 1.3rem;
     font-weight: 800;
     text-decoration: none;
     white-space: nowrap;
-    }
-    
-    .nav-tengah {
+}
+
+.nav-tengah {
     justify-self: center;
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    }
-    
-    .nav-tengah a,
-    .dropdown-tombol {
+}
+
+.nav-tengah a,
+.dropdown-tombol {
     color: #fff;
     background: none;
     border: none;
@@ -85,22 +90,22 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.2s ease;
-    }
-    
-    .nav-tengah a:hover,
-    .nav-tengah a.aktif,
-    .dropdown-tombol:hover,
-    .dropdown.buka .dropdown-tombol,
-    .dropdown-tombol.aktif {
+}
+
+.nav-tengah a:hover,
+.nav-tengah a.aktif,
+.dropdown-tombol:hover,
+.dropdown.buka .dropdown-tombol,
+.dropdown-tombol.aktif {
     background: var(--kuning);
     color: var(--teks);
-    }
-    
-    .dropdown {
+}
+
+.dropdown {
     position: relative;
-    }
-    
-    .dropdown-menu {
+}
+
+.dropdown-menu {
     display: none;
     position: absolute;
     top: calc(100% + 8px);
@@ -113,32 +118,32 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     padding: 8px;
     box-shadow: 0 10px 24px rgba(20, 40, 79, 0.25);
     z-index: 160;
-    }
-    
-    .dropdown.buka .dropdown-menu {
+}
+
+.dropdown.buka .dropdown-menu {
     display: block;
-    }
-    
-    .dropdown-menu a {
+}
+
+.dropdown-menu a {
     display: block;
     color: var(--teks);
     border-radius: 10px;
     padding: 8px 14px;
-    }
-    
-    .nav-kanan {
+}
+
+.nav-kanan {
     justify-self: end;
     display: flex;
     align-items: center;
     gap: 10px;
-    }
-    
-    .nav-search-box {
+}
+
+.nav-search-box {
     position: relative;
     width: 230px;
-    }
-    
-    .nav-search-box input {
+}
+
+.nav-search-box input {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 34px 8px 14px;
@@ -150,28 +155,28 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 0.85rem;
     outline: none;
     transition: all 0.25s ease;
-    }
-    
-    .nav-search-box input::placeholder {
+}
+
+.nav-search-box input::placeholder {
     color: rgba(255, 255, 255, 0.8);
-    }
-    
-    .nav-search-box input:focus {
+}
+
+.nav-search-box input:focus {
     background: #fff;
     color: var(--teks);
     border-color: var(--kuning);
-    }
-    
-    .search-icon {
+}
+
+.search-icon {
     position: absolute;
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
     font-size: 0.85rem;
     pointer-events: none;
-    }
-    
-    .search-suggestions {
+}
+
+.search-suggestions {
     display: none;
     position: absolute;
     top: calc(100% + 8px);
@@ -185,13 +190,13 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     box-shadow: 0 12px 28px rgba(20, 40, 79, 0.28);
     z-index: 170;
     padding: 6px;
-    }
-    
-    .search-suggestions.tampil {
+}
+
+.search-suggestions.tampil {
     display: block;
-    }
-    
-    .sug-item {
+}
+
+.sug-item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -199,34 +204,34 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 10px;
     cursor: pointer;
     transition: background 0.2s;
-    }
-    
-    .sug-item:hover {
+}
+
+.sug-item:hover {
     background: var(--krem-muda);
-    }
-    
-    .sug-item img {
+}
+
+.sug-item img {
     width: 44px;
     height: 44px;
     border-radius: 8px;
     object-fit: cover;
     flex-shrink: 0;
-    }
-    
-    .sug-info strong {
+}
+
+.sug-info strong {
     display: block;
     font-size: 0.86rem;
     color: var(--teks);
-    }
-    
-    .sug-info span {
+}
+
+.sug-info span {
     font-size: 0.74rem;
     color: var(--biru);
     font-weight: 600;
     text-transform: uppercase;
-    }
-    
-    .btn-auth {
+}
+
+.btn-auth {
     background: var(--kuning);
     color: var(--teks);
     border: none;
@@ -238,14 +243,14 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     cursor: pointer;
     white-space: nowrap;
     transition: transform 0.2s, box-shadow 0.2s;
-    }
-    
-    .btn-auth:hover {
+}
+
+.btn-auth:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(255, 166, 43, 0.45);
-    }
-    
-    .user-pill {
+}
+
+.user-pill {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -255,9 +260,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 999px;
     font-size: 0.83rem;
     font-weight: 600;
-    }
-    
-    .btn-logout {
+}
+
+.btn-logout {
     background: #ef4444;
     color: #fff;
     border: none;
@@ -266,12 +271,12 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
-    }
-    
-    /* ======================================================
-    3. HOME / HERO
-    ====================================================== */
-    .hero {
+}
+
+/* ======================================================
+3. HOME / HERO
+====================================================== */
+.hero {
     position: relative;
     min-height: 620px;
     display: flex;
@@ -279,9 +284,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     overflow: hidden;
     color: #fff;
     background: #14284F;
-    }
-    
-    .slide {
+}
+
+.slide {
     position: absolute;
     inset: 0;
     background-size: cover;
@@ -289,44 +294,44 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     opacity: 0;
     transform: scale(1.1);
     transition: opacity 1.4s ease, transform 8s ease;
-    }
-    
-    .slide.aktif {
+}
+
+.slide.aktif {
     opacity: 1;
     transform: scale(1);
-    }
-    
-    .hero::after {
+}
+
+.hero::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: linear-gradient(90deg, rgba(20, 40, 79, 0.9) 0%, rgba(20, 40, 79, 0.55) 55%, rgba(20, 40, 79, 0.1) 100%);
-    }
-    
-    .hero-teks {
+}
+
+.hero-teks {
     position: relative;
     z-index: 2;
     max-width: 700px;
     padding: 80px 40px;
-    }
-    
-    @keyframes naik {
+}
+
+@keyframes naik {
     from {
-    opacity: 0;
-    transform: translateY(32px);
+        opacity: 0;
+        transform: translateY(32px);
     }
     to {
-    opacity: 1;
-    transform: none;
+        opacity: 1;
+        transform: none;
     }
-    }
-    
-    .hero-teks > * {
+}
+
+.hero-teks > * {
     animation: naik 0.9s ease both;
-    }
-    
-    .label {
+}
+
+.label {
     display: inline-block;
     margin: 0 0 14px;
     padding: 5px 18px;
@@ -337,9 +342,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     letter-spacing: 0.06em;
     text-transform: uppercase;
     border-radius: 999px;
-    }
-    
-    .hero h1 {
+}
+
+.hero h1 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: clamp(2.6rem, 6vw, 4.8rem);
     font-weight: 800;
@@ -347,15 +352,15 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     margin: 0 0 22px;
     color: #fff;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-    }
-    
-    .hero h1 em {
+}
+
+.hero h1 em {
     position: relative;
     color: var(--kuning);
     font-style: italic;
-    }
-    
-    .hero .sub {
+}
+
+.hero .sub {
     font-size: 1.2rem;
     font-weight: 600;
     line-height: 1.5;
@@ -363,17 +368,17 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     margin: 0 0 14px;
     padding-left: 16px;
     border-left: 4px solid var(--kuning);
-    }
-    
-    .hero .deskripsi {
+}
+
+.hero .deskripsi {
     font-size: 1.02rem;
     line-height: 1.85;
     max-width: 560px;
     margin: 0 0 28px;
     color: rgba(255, 255, 255, 0.92);
-    }
-    
-    .tombol {
+}
+
+.tombol {
     display: inline-block;
     margin-top: 6px;
     padding: 13px 30px;
@@ -383,26 +388,26 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     text-decoration: none;
     border-radius: 999px;
     transition: transform 0.2s ease, background 0.2s ease;
-    }
-    
-    .tombol:hover {
+}
+
+.tombol:hover {
     transform: translateY(-3px);
-    }
-    
-    .tombol.garis {
+}
+
+.tombol.garis {
     background: transparent;
     border: 2px solid #fff;
     color: #fff;
     margin-left: 10px;
     padding: 11px 28px;
-    }
-    
-    .tombol.garis:hover {
+}
+
+.tombol.garis:hover {
     background: #fff;
     color: var(--biru);
-    }
-    
-    .keterangan {
+}
+
+.keterangan {
     position: absolute;
     right: 40px;
     bottom: 64px;
@@ -413,18 +418,18 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 999px;
     font-weight: 700;
     font-size: 0.9rem;
-    }
-    
-    .titik {
+}
+
+.titik {
     position: absolute;
     right: 40px;
     bottom: 28px;
     z-index: 2;
     display: flex;
     gap: 8px;
-    }
-    
-    .titik button {
+}
+
+.titik button {
     width: 12px;
     height: 12px;
     padding: 0;
@@ -433,24 +438,24 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     background: rgba(255, 255, 255, 0.6);
     cursor: pointer;
     transition: width 0.3s ease, background 0.3s ease;
-    }
-    
-    .titik button.aktif {
+}
+
+.titik button.aktif {
     width: 32px;
     background: var(--kuning);
-    }
-    
-    /* ======================================================
-    4. TENTANG LOMBOK
-    ====================================================== */
-    .tentang {
+}
+
+/* ======================================================
+4. TENTANG LOMBOK
+====================================================== */
+.tentang {
     position: relative;
     overflow: hidden;
     padding: 80px 40px;
     background: var(--krem);
-    }
-    
-    .tentang-isi {
+}
+
+.tentang-isi {
     position: relative;
     z-index: 1;
     max-width: 1100px;
@@ -459,18 +464,18 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     grid-template-columns: 1.1fr 0.9fr;
     gap: 56px;
     align-items: center;
-    }
-    
-    .label-kecil {
+}
+
+.label-kecil {
     margin: 0 0 10px;
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: #C77700;
-    }
-    
-    .label-kecil::before {
+}
+
+.label-kecil::before {
     content: "";
     display: inline-block;
     width: 36px;
@@ -479,57 +484,57 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     vertical-align: middle;
     background: var(--kuning);
     border-radius: 3px;
-    }
-    
-    .tentang h2 {
+}
+
+.tentang h2 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 3rem;
     line-height: 1.1;
     margin: 0 0 20px;
     color: var(--teks);
-    }
-    
-    .tentang h2 span {
+}
+
+.tentang h2 span {
     color: var(--biru);
     font-style: italic;
-    }
-    
-    .tentang-foto {
+}
+
+.tentang-foto {
     position: relative;
     height: 420px;
-    }
-    
-    .tentang-foto img {
+}
+
+.tentang-foto img {
     position: absolute;
     object-fit: cover;
     border-radius: 22px;
     border: 5px solid #fff;
     box-shadow: 0 14px 30px rgba(20, 40, 79, 0.25);
     transition: transform 0.3s ease;
-    }
-    
-    .foto-a {
+}
+
+.foto-a {
     width: 68%;
     height: 300px;
     top: 0;
     left: 0;
     transform: rotate(-3deg);
-    }
-    
-    .foto-b {
+}
+
+.foto-b {
     width: 62%;
     height: 250px;
     bottom: 0;
     right: 0;
     transform: rotate(3deg);
-    }
-    
-    .tentang-foto img:hover {
+}
+
+.tentang-foto img:hover {
     transform: rotate(0) scale(1.04);
     z-index: 2;
-    }
-    
-    .kategori-info {
+}
+
+.kategori-info {
     position: relative;
     z-index: 1;
     max-width: 1100px;
@@ -539,9 +544,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 16px;
-    }
-    
-    .kategori-info li {
+}
+
+.kategori-info li {
     background: #fff;
     border-radius: 20px;
     padding: 20px 10px 18px;
@@ -552,54 +557,54 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     box-shadow: 0 6px 16px rgba(20, 40, 79, 0.12);
     cursor: pointer;
     transition: transform 0.25s ease;
-    }
-    
-    .kategori-info li:hover {
+}
+
+.kategori-info li:hover {
     transform: translateY(-6px);
-    }
-    
-    .kategori-info .ikon {
+}
+
+.kategori-info .ikon {
     display: block;
     font-size: 2rem;
-    }
-    
-    .kategori-info b {
+}
+
+.kategori-info b {
     display: block;
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 2.6rem;
     line-height: 1.2;
     color: var(--warna);
-    }
-    
-    /* ======================================================
-    5. DAFTAR WISATA (CLEAN PHOTO CARDS + VISIT NOW)
-    ====================================================== */
-    .wisata {
+}
+
+/* ======================================================
+5. DAFTAR WISATA (CLEAN PHOTO CARDS + VISIT NOW)
+====================================================== */
+.wisata {
     padding: 70px 40px;
     max-width: 1280px;
     margin: 0 auto;
-    }
-    
-    .wisata-header {
+}
+
+.wisata-header {
     text-align: center;
     margin-bottom: 24px;
-    }
-    
-    .sub-wisata {
+}
+
+.sub-wisata {
     max-width: 600px;
     margin: 0 auto;
     color: #42526E;
-    }
-    
-    .filter-bar {
+}
+
+.filter-bar {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 20px;
-    }
-    
-    .filter-chip {
+}
+
+.filter-chip {
     background: #fff;
     border: 2px solid var(--biru-muda);
     color: var(--teks);
@@ -610,37 +615,37 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    }
-    
-    .filter-chip:hover,
-    .filter-chip.aktif {
+}
+
+.filter-chip:hover,
+.filter-chip.aktif {
     background: var(--biru);
     border-color: var(--biru);
     color: #fff;
-    }
-    
-    .info-hasil {
+}
+
+.info-hasil {
     margin: 0 0 24px;
     font-weight: 600;
     color: var(--biru);
     text-align: center;
-    }
-    
-    .kosong {
+}
+
+.kosong {
     display: none;
     text-align: center;
     padding: 40px 0;
     font-weight: 600;
-    }
-    
-    /* Grid Kartu Clean */
-    .daftar-clean {
+}
+
+/* Grid Kartu Clean */
+.daftar-clean {
     display: grid;
     gap: 26px;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    }
-    
-    .clean-card {
+}
+
+.clean-card {
     position: relative;
     height: 340px;
     border-radius: 20px;
@@ -649,25 +654,25 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     box-shadow: 0 8px 22px rgba(20, 40, 79, 0.14);
     cursor: pointer;
     transition: transform 0.35s ease, box-shadow 0.35s ease;
-    }
-    
-    .clean-card:hover {
+}
+
+.clean-card:hover {
     transform: translateY(-8px);
     box-shadow: 0 16px 34px rgba(20, 40, 79, 0.28);
-    }
-    
-    .clean-card img {
+}
+
+.clean-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.6s ease;
-    }
-    
-    .clean-card:hover img {
+}
+
+.clean-card:hover img {
     transform: scale(1.1);
-    }
-    
-    .clean-card-gradient {
+}
+
+.clean-card-gradient {
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, rgba(20, 40, 79, 0.08) 0%, rgba(20, 40, 79, 0.72) 45%, rgba(20, 40, 79, 0.94) 100%);
@@ -676,9 +681,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     justify-content: flex-end;
     padding: 22px;
     color: #fff;
-    }
-    
-    .clean-badge {
+}
+
+.clean-badge {
     position: absolute;
     top: 16px;
     left: 16px;
@@ -689,17 +694,17 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
-    }
-    
-    .clean-card h3 {
+}
+
+.clean-card h3 {
     margin: 0;
     font-size: 1.22rem;
     font-weight: 700;
     line-height: 1.3;
     transition: transform 0.3s ease;
-    }
-    
-    .clean-card-desc {
+}
+
+.clean-card-desc {
     margin: 8px 0 0;
     font-size: 0.8rem;
     line-height: 1.45;
@@ -708,10 +713,10 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    }
-    
-    /* Tombol VISIT NOW di bawah deskripsi singkat */
-    .visit-now-overlay {
+}
+
+/* Tombol VISIT NOW di bawah deskripsi singkat */
+.visit-now-overlay {
     margin-top: 12px;
     display: inline-flex;
     align-items: center;
@@ -724,39 +729,39 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     padding: 9px 18px;
     border-radius: 999px;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    
-    .clean-card:hover .visit-now-overlay,
-    .clean-card.terpilih .visit-now-overlay {
+}
+
+.clean-card:hover .visit-now-overlay,
+.clean-card.terpilih .visit-now-overlay {
     transform: translateY(-2px);
     box-shadow: 0 6px 14px rgba(255, 166, 43, 0.45);
-    }
-    
-    /* Efek Khusus Saat Dicari Lewat Search Engine Kanan */
-    @keyframes highlightPulse {
+}
+
+/* Efek Khusus Saat Dicari Lewat Search Engine Kanan */
+@keyframes highlightPulse {
     0% {
-    box-shadow: 0 0 0 0 rgba(255, 166, 43, 0.95);
-    transform: scale(1.03);
+        box-shadow: 0 0 0 0 rgba(255, 166, 43, 0.95);
+        transform: scale(1.03);
     }
     50% {
-    box-shadow: 0 0 0 18px rgba(255, 166, 43, 0);
-    transform: scale(1.05);
+        box-shadow: 0 0 0 18px rgba(255, 166, 43, 0);
+        transform: scale(1.05);
     }
     100% {
-    box-shadow: 0 0 0 0 rgba(255, 166, 43, 0);
-    transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 166, 43, 0);
+        transform: scale(1);
     }
-    }
-    
-    .clean-card.highlight-search {
+}
+
+.clean-card.highlight-search {
     outline: 5px solid var(--kuning);
     animation: highlightPulse 1.3s ease-in-out 3;
-    }
-    
-    /* ======================================================
-    6. MODAL DETAIL WISATA, BOOKING & STRUK
-    ====================================================== */
-    .modal-backdrop {
+}
+
+/* ======================================================
+6. MODAL DETAIL WISATA, BOOKING & STRUK
+====================================================== */
+.modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
@@ -767,13 +772,13 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     align-items: center;
     justify-content: center;
     padding: 20px;
-    }
-    
-    .modal-backdrop.buka {
+}
+
+.modal-backdrop.buka {
     display: flex;
-    }
-    
-    .modal-box {
+}
+
+.modal-box {
     position: relative;
     background: #fff;
     width: 100%;
@@ -783,9 +788,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 24px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
     animation: naik 0.3s ease;
-    }
-    
-    .modal-close {
+}
+
+.modal-close {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -798,20 +803,20 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     color: #fff;
     font-size: 1.5rem;
     cursor: pointer;
-    }
-    
-    .detail-hero {
+}
+
+.detail-hero {
     position: relative;
     height: 300px;
-    }
-    
-    .detail-hero img {
+}
+
+.detail-hero img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    }
-    
-    .detail-badge {
+}
+
+.detail-badge {
     position: absolute;
     bottom: 16px;
     left: 24px;
@@ -822,73 +827,73 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-weight: 800;
     font-size: 0.82rem;
     text-transform: uppercase;
-    }
-    
-    .detail-body {
+}
+
+.detail-body {
     padding: 26px 30px 32px;
-    }
-    
-    .detail-body h2 {
+}
+
+.detail-body h2 {
     margin: 0 0 10px;
     font-size: 2rem;
-    }
-    
-    .detail-lokasi,
-    .detail-jam {
+}
+
+.detail-lokasi,
+.detail-jam {
     margin: 4px 0;
     font-size: 0.95rem;
-    }
-    
-    .detail-lokasi a {
+}
+
+.detail-lokasi a {
     color: var(--biru);
     font-weight: 700;
-    }
-    
-    .detail-box-section {
+}
+
+.detail-box-section {
     background: var(--krem-muda);
     padding: 16px 20px;
     border-radius: 16px;
     margin-top: 16px;
-    }
-    
-    .detail-box-section h4 {
+}
+
+.detail-box-section h4 {
     margin: 0 0 8px;
     color: var(--biru);
-    }
-    
-    .detail-grid-2 {
+}
+
+.detail-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
-    }
-    
-    .list-tiket {
+}
+
+.list-tiket {
     margin: 0;
     padding-left: 18px;
     font-size: 0.92rem;
-    }
-    
-    .chips-fasilitas {
+}
+
+.chips-fasilitas {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    }
-    
-    .chips-fasilitas span {
+}
+
+.chips-fasilitas span {
     background: var(--krem);
     padding: 5px 12px;
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
-    }
-    
-    .detail-actions {
+}
+
+.detail-actions {
     display: flex;
     gap: 14px;
     margin-top: 24px;
-    }
-    
-    .btn-action {
+}
+
+.btn-action {
     flex: 1;
     padding: 14px 20px;
     border: none;
@@ -898,30 +903,30 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-weight: 800;
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
-    }
-    
-    .btn-booking {
+}
+
+.btn-booking {
     background: var(--kuning);
     color: var(--teks);
-    }
-    
-    .btn-tanya {
+}
+
+.btn-tanya {
     background: var(--biru);
     color: #fff;
-    }
-    
-    .btn-action:hover {
+}
+
+.btn-action:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 18px rgba(20, 40, 79, 0.2);
-    }
-    
-    /* Form Booking & Pembayaran */
-    #viewBookingForm,
-    #viewReceipt {
+}
+
+/* Form Booking & Pembayaran */
+#viewBookingForm,
+#viewReceipt {
     padding: 28px 32px;
-    }
-    
-    .btn-back {
+}
+
+.btn-back {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -933,47 +938,47 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     padding: 0;
     margin-bottom: 14px;
     font-size: 1rem;
-    }
-    
-    .btn-back .arrow {
+}
+
+.btn-back .arrow {
     font-size: 1.35rem;
     line-height: 1;
-    }
-    
-    .nama-wisata-title {
+}
+
+.nama-wisata-title {
     font-size: 1.25rem;
     font-weight: 800;
     color: var(--biru);
     margin-bottom: 16px;
-    }
-    
-    .form-section-title {
+}
+
+.form-section-title {
     font-weight: 800;
     color: var(--biru);
     margin: 18px 0 10px;
     padding-bottom: 4px;
     border-bottom: 2px solid var(--krem);
-    }
-    
-    .form-grid {
+}
+
+.form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
-    }
-    
-    .form-group {
+}
+
+.form-group {
     margin-bottom: 12px;
-    }
-    
-    .form-group label {
+}
+
+.form-group label {
     display: block;
     font-size: 0.85rem;
     font-weight: 600;
     margin-bottom: 4px;
-    }
-    
-    .form-group input,
-    .form-group select {
+}
+
+.form-group input,
+.form-group select {
     width: 100%;
     box-sizing: border-box;
     padding: 10px 14px;
@@ -981,15 +986,15 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 10px;
     font-family: inherit;
     font-size: 0.92rem;
-    }
-    
-    .payment-options {
+}
+
+.payment-options {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    }
-    
-    .pay-card {
+}
+
+.pay-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1004,18 +1009,18 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-weight: 600;
     background: #fff;
     transition: all 0.2s;
-    }
-    
-    .pay-card input[type="radio"] {
+}
+
+.pay-card input[type="radio"] {
     margin: 0 0 2px 0;
-    }
-    
-    .pay-card:hover {
+}
+
+.pay-card:hover {
     border-color: var(--biru);
     background: #f1f5f9;
-    }
-    
-    .payment-detail-box {
+}
+
+.payment-detail-box {
     margin-top: 10px;
     padding: 12px 14px;
     border-radius: 12px;
@@ -1023,9 +1028,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border: 1.5px solid #cbd5e1;
     font-size: 0.85rem;
     color: var(--teks);
-    }
-    
-    .payment-detail-row {
+}
+
+.payment-detail-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1037,9 +1042,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 8px;
     font-family: monospace;
     font-size: 0.86rem;
-    }
-    
-    .btn-copy-rek {
+}
+
+.btn-copy-rek {
     background: var(--biru);
     color: #fff;
     border: none;
@@ -1050,9 +1055,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-weight: 700;
     cursor: pointer;
     flex-shrink: 0;
-    }
-    
-    .ringkasan-harga {
+}
+
+.ringkasan-harga {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1060,14 +1065,14 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     padding: 14px 20px;
     border-radius: 14px;
     margin: 16px 0;
-    }
-    
-    .ringkasan-harga strong {
+}
+
+.ringkasan-harga strong {
     font-size: 1.4rem;
     color: var(--biru);
-    }
-    
-    .btn-submit-booking {
+}
+
+.btn-submit-booking {
     width: 100%;
     padding: 14px;
     background: var(--biru);
@@ -1078,94 +1083,94 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 1rem;
     font-weight: 800;
     cursor: pointer;
-    }
-    
-    /* Struk Pembayaran (Receipt) */
-    .receipt-card {
+}
+
+/* Struk Pembayaran (Receipt) */
+.receipt-card {
     border: 2px dashed var(--biru);
     background: #fffdf5;
     padding: 24px;
     border-radius: 18px;
     margin-bottom: 20px;
-    }
-    
-    .receipt-top {
+}
+
+.receipt-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    }
-    
-    .receipt-logo {
+}
+
+.receipt-logo {
     font-weight: 800;
     font-size: 1.2rem;
     color: var(--biru);
-    }
-    
-    .receipt-status {
+}
+
+.receipt-status {
     background: #f59e0b;
     color: #fff;
     padding: 4px 12px;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 800;
-    }
-    
-    .receipt-divider {
+}
+
+.receipt-divider {
     border: none;
     border-top: 2px dashed #cbd5e1;
     margin: 14px 0;
-    }
-    
-    .r-row {
+}
+
+.r-row {
     display: flex;
     justify-content: space-between;
     padding: 5px 0;
     font-size: 0.92rem;
-    }
-    
-    .receipt-total {
+}
+
+.receipt-total {
     display: flex;
     justify-content: space-between;
     font-size: 1.25rem;
     color: var(--biru);
-    }
-    
-    .receipt-barcode {
+}
+
+.receipt-barcode {
     text-align: center;
     font-family: monospace;
     font-size: 1.5rem;
     letter-spacing: 4px;
     margin: 16px 0 4px;
     color: #334155;
-    }
-    
-    .receipt-note {
+}
+
+.receipt-note {
     text-align: center;
     font-size: 0.8rem;
     color: #64748b;
     margin: 0;
-    }
-    
-    .receipt-actions {
+}
+
+.receipt-actions {
     display: flex;
     gap: 12px;
-    }
-    
-    /* Modal Login/Register */
-    .modal-auth-box {
+}
+
+/* Modal Login/Register */
+.modal-auth-box {
     max-width: 440px;
     padding: 28px;
-    }
-    
-    .auth-tabs {
+}
+
+.auth-tabs {
     display: flex;
     gap: 8px;
     margin-bottom: 18px;
-    }
-    
-    .auth-tab {
+}
+
+.auth-tab {
     flex: 1;
     padding: 10px;
     border: none;
@@ -1174,37 +1179,37 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-family: inherit;
     font-weight: 700;
     cursor: pointer;
-    }
-    
-    .auth-tab.aktif {
+}
+
+.auth-tab.aktif {
     background: var(--kuning);
     color: var(--teks);
-    }
-    
-    .auth-hint {
+}
+
+.auth-hint {
     font-size: 0.8rem;
     background: var(--krem-muda);
     padding: 8px 12px;
     border-radius: 8px;
-    }
-    
-    .auth-msg {
+}
+
+.auth-msg {
     font-size: 0.85rem;
     font-weight: 600;
     color: #dc2626;
-    }
-    
-    /* ======================================================
-    7. CHATBOT WIDGET (Lombok24jamSupport)
-    ====================================================== */
-    .chatbot-wrapper {
+}
+
+/* ======================================================
+7. CHATBOT WIDGET (Lombok24jamSupport)
+====================================================== */
+.chatbot-wrapper {
     position: fixed;
     right: 24px;
     bottom: 24px;
     z-index: 180;
-    }
-    
-    .chatbot-toggle {
+}
+
+.chatbot-toggle {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1219,20 +1224,20 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     cursor: pointer;
     box-shadow: 0 10px 25px rgba(20, 40, 79, 0.35);
     transition: transform 0.2s;
-    }
-    
-    .chatbot-toggle:hover {
+}
+
+.chatbot-toggle:hover {
     transform: scale(1.04);
-    }
-    
-    .online-dot {
+}
+
+.online-dot {
     width: 10px;
     height: 10px;
     background: #22c55e;
     border-radius: 50%;
-    }
-    
-    .chatbot-window {
+}
+
+.chatbot-window {
     display: none;
     position: absolute;
     right: 0;
@@ -1245,36 +1250,36 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     box-shadow: 0 18px 40px rgba(20, 40, 79, 0.32);
     flex-direction: column;
     overflow: hidden;
-    }
-    
-    .chatbot-window.buka {
+}
+
+.chatbot-window.buka {
     display: flex;
-    }
-    
-    .chatbot-header {
+}
+
+.chatbot-header {
     background: var(--biru);
     color: #fff;
     padding: 14px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    }
-    
-    .chat-status {
+}
+
+.chat-status {
     display: block;
     font-size: 0.74rem;
     color: var(--krem);
-    }
-    
-    .chat-close {
+}
+
+.chat-close {
     background: none;
     border: none;
     color: #fff;
     font-size: 1.5rem;
     cursor: pointer;
-    }
-    
-    .chatbot-messages {
+}
+
+.chatbot-messages {
     flex: 1;
     padding: 14px;
     overflow-y: auto;
@@ -1282,41 +1287,41 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     display: flex;
     flex-direction: column;
     gap: 10px;
-    }
-    
-    .chat-bubble {
+}
+
+.chat-bubble {
     max-width: 85%;
     padding: 10px 14px;
     border-radius: 16px;
     font-size: 0.86rem;
     line-height: 1.5;
-    }
-    
-    .chat-bubble.bot {
+}
+
+.chat-bubble.bot {
     background: #fff;
     border: 1px solid #e2e8f0;
     color: var(--teks);
     align-self: flex-start;
     border-bottom-left-radius: 4px;
-    }
-    
-    .chat-bubble.user {
+}
+
+.chat-bubble.user {
     background: var(--biru);
     color: #fff;
     align-self: flex-end;
     border-bottom-right-radius: 4px;
-    }
-    
-    .chatbot-templates {
+}
+
+.chatbot-templates {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     padding: 8px 12px;
     background: var(--krem-muda);
     border-top: 1px solid #e2e8f0;
-    }
-    
-    .chatbot-templates button {
+}
+
+.chatbot-templates button {
     flex-shrink: 0;
     background: #fff;
     border: 1px solid var(--biru-muda);
@@ -1327,23 +1332,23 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
-    }
-    
-    .chatbot-templates button:hover {
+}
+
+.chatbot-templates button:hover {
     background: var(--kuning);
     color: var(--teks);
     border-color: var(--kuning);
-    }
-    
-    .chatbot-input-area {
+}
+
+.chatbot-input-area {
     display: flex;
     padding: 10px;
     background: #fff;
     border-top: 1px solid #e2e8f0;
     gap: 8px;
-    }
-    
-    .chatbot-input-area input {
+}
+
+.chatbot-input-area input {
     flex: 1;
     padding: 9px 14px;
     border: 1px solid #cbd5e1;
@@ -1351,9 +1356,9 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     font-family: inherit;
     font-size: 0.85rem;
     outline: none;
-    }
-    
-    .chatbot-input-area button {
+}
+
+.chatbot-input-area button {
     background: var(--kuning);
     color: var(--teks);
     border: none;
@@ -1361,149 +1366,158 @@ STYLE.CSS — Website Wisata Lombok (Full Stack Edition)
     border-radius: 999px;
     font-weight: 800;
     cursor: pointer;
-    }
-    
-    /* 8. FOOTER */
-    footer {
+}
+
+/* 8. FOOTER */
+footer {
     background: var(--biru);
     color: var(--krem);
     text-align: center;
     padding: 24px;
     font-size: 0.9rem;
-    }
-    
-    /* 9. RESPONSIVE */
-    @media (max-width: 980px) {
+}
+
+/* 9. RESPONSIVE */
+@media (max-width: 980px) {
     .navbar {
-    grid-template-columns: 1fr;
-    justify-items: center;
+        grid-template-columns: 1fr;
+        justify-items: center;
     }
     .nav-kiri, .nav-tengah, .nav-kanan {
-    justify-self: center;
+        justify-self: center;
     }
     .tentang-isi, .detail-grid-2, .form-grid, .payment-options {
-    grid-template-columns: 1fr;
+        grid-template-columns: 1fr;
     }
     .chatbot-window {
-    width: 320px;
+        width: 320px;
     }
-    }
-    
-    /* =====================================================================
-    PERBAIKAN TAMPILAN MOBILE (RESPONSIVE ANDROID / IPHONE)
-    ===================================================================== */
-    
-    html, body {
+}
+
+/* =====================================================================
+PERBAIKAN TAMPILAN MOBILE (RESPONSIVE ANDROID / IPHONE)
+===================================================================== */
+
+html, body {
     max-width: 100%;
     overflow-x: hidden;
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        padding-top: 155px;
     }
-    
-    @media screen and (max-width: 768px) {
+
     header, .navbar, nav {
-    padding: 12px 15px !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 10px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 150 !important;
+        padding: 12px 15px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
-    
+
     .navbar ul, nav ul, .nav-links {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 4px 0 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 4px 0 !important;
     }
-    
+
     .navbar a, nav a {
-    font-size: 0.85rem !important;
-    padding: 6px 12px !important;
-    white-space: nowrap;
+        font-size: 0.85rem !important;
+        padding: 6px 12px !important;
+        white-space: nowrap;
     }
-    
+
     #navSearchBox, .nav-right, .header-right {
-    width: 100% !important;
-    max-width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 8px !important;
-    align-items: stretch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        align-items: stretch !important;
     }
-    
+
     #navSearchInput {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    font-size: 0.9rem !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        font-size: 0.9rem !important;
     }
-    
+
     #authArea, .btn-auth, .user-pill {
-    width: 100% !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    text-align: center !important;
+        width: 100% !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
     }
-    
+
     .hero, #home {
-    min-height: auto !important;
-    padding: 35px 18px 90px 18px !important;
-    text-align: left !important;
+        min-height: auto !important;
+        padding: 35px 18px 90px 18px !important;
+        text-align: left !important;
     }
-    
+
     .hero h1 {
-    font-size: 2.1rem !important;
-    line-height: 1.2 !important;
+        font-size: 2.1rem !important;
+        line-height: 1.2 !important;
     }
-    
+
     .hero p {
-    font-size: 0.92rem !important;
-    line-height: 1.5 !important;
+        font-size: 0.92rem !important;
+        line-height: 1.5 !important;
     }
-    
+
     .tentang-container, .about-section, #tentang {
-    flex-direction: column !important;
-    padding: 30px 18px !important;
-    overflow: hidden !important;
+        flex-direction: column !important;
+        padding: 30px 18px !important;
+        overflow: hidden !important;
     }
-    
+
     #daftarClean {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-    padding: 0 15px !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        padding: 0 15px !important;
     }
-    
+
     #chatbotToggle {
-    bottom: 14px !important;
-    left: 14px !important;
-    right: 14px !important;
-    width: calc(100% - 28px) !important;
-    justify-content: center !important;
-    font-size: 0.88rem !important;
-    padding: 12px 16px !important;
-    box-sizing: border-box !important;
+        bottom: 14px !important;
+        left: 14px !important;
+        right: 14px !important;
+        width: calc(100% - 28px) !important;
+        justify-content: center !important;
+        font-size: 0.88rem !important;
+        padding: 12px 16px !important;
+        box-sizing: border-box !important;
     }
-    
+
     #chatbotWindow {
-    width: calc(100% - 24px) !important;
-    right: 12px !important;
-    left: 12px !important;
-    bottom: 70px !important;
-    max-height: 72vh !important;
-    box-sizing: border-box !important;
+        width: calc(100% - 24px) !important;
+        right: 12px !important;
+        left: 12px !important;
+        bottom: 70px !important;
+        max-height: 72vh !important;
+        box-sizing: border-box !important;
     }
-    
+
     .modal-content, .wisata-modal-box {
-    width: 94% !important;
-    max-height: 88vh !important;
-    margin: 5vh auto !important;
-    padding: 15px !important;
-    overflow-y: auto !important;
+        width: 94% !important;
+        max-height: 88vh !important;
+        margin: 5vh auto !important;
+        padding: 15px !important;
+        overflow-y: auto !important;
     }
-    }
-    
-    /* STYLING TABEL DASHBOARD ADMIN */
-    #tabelDataBookingAdmin tr { border-bottom: 1px solid #e2e8f0; }
-    #tabelDataBookingAdmin td, #tabelDataBookingAdmin th { padding: 10px 12px; }
-    #tabelDataBookingAdmin tr:hover { background-color: #f8fafc; }
+}
+
+/* STYLING TABEL DASHBOARD ADMIN */
+#tabelDataBookingAdmin tr { border-bottom: 1px solid #e2e8f0; }
+#tabelDataBookingAdmin td, #tabelDataBookingAdmin th { padding: 10px 12px; }
+#tabelDataBookingAdmin tr:hover { background-color: #f8fafc; }
