@@ -1409,6 +1409,151 @@ async function kirimLaporanCSTelegram() {
     }
 }
 
+function kumpulkanKonteksLengkapWeb() {
+    const infoUmumWeb = Array.from(document.querySelectorAll('#tentang p, .hero p'))
+        .map(el => el.textContent.trim())
+        .filter(Boolean)
+        .slice(0, 5)
+        .join(' ');
+
+    const infoLayanan = [
+        '=== INFORMASI LAYANAN & FITUR WEBSITE WISATA LOMBOK ===',
+        infoUmumWeb ? `Tentang Website: ${infoUmumWeb}` : '',
+        '1. Pemesanan Tiket Online: Klik kartu wisata atau tombol "Lihat Detail & Booking" -> klik tombol Booking -> isi Nama, No HP, Email, Tanggal Kunjungan, Jumlah Orang, Pilihan Kendaraan, dan Metode Pembayaran -> otomatis mendapat Kode Booking (format LMB-xxxxxx) dan struk digital.',
+        '2. Metode Pembayaran Tersedia: QRIS Nusantara (NMID: ID1026384920194), Transfer Bank BCA (0561892341 a.n. Wisata Alam Lombok), dan E-Wallet GoPay/OVO/Dana (0812-3456-7890 a.n. Wisata Alam Lombok).',
+        '3. Cek Status Tiket & Pembayaran: Klik tombol "Cek Tiket" (untuk tamu menggunakan Kode Booking LMB-xxxxxx) atau "Tiket Saya" (untuk pengguna yang login). Status tiket terdiri dari: Menunggu Verifikasi, Lunas (ACC), atau Ditolak.',
+        '4. Akun Pengguna: Pengunjung bisa daftar/login menggunakan email & password serta reset password via email.',
+        '5. Bantuan CS Human 24 Jam: Jika ada kendala pembayaran, transfer, atau butuh bantuan admin langsung, pengguna dapat terhubung ke CS Human via Telegram langsung dari jendela chat ini.'
+    ].filter(Boolean).join('\n');
+
+    const katalogWisata = daftarWisataData.map(w =>
+        `[ID:${w.id}] ${w.nama} | Kategori: ${w.kategoriLabel} | Lokasi: ${w.lokasiTeks} | Jam Buka: ${w.jamBuka} | Harga Dasar: Rp ${w.hargaDasar.toLocaleString('id-ID')} | Rincian Tiket: ${w.tiketList.join('; ')} | Fasilitas: ${w.fasilitas.join(', ') || '-'} | Deskripsi: ${w.deskripsi}`
+    ).join('\n');
+
+    return `${infoLayanan}\n\n=== DAFTAR DESTINASI WISATA LOMBOK ===\n${katalogWisata}`;
+}
+
+function jawabDariKatalogLokal(pesanUser) {
+    const tombolCS = `<button type="button" onclick="tampilkanFormLaporCS(${JSON.stringify(pesanUser)})" style="margin-top:8px; background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.82rem;">🚨 Lapor ke CS Telegram</button>`;
+
+    if (!Array.isArray(window.daftarWisataData) || window.daftarWisataData.length === 0) {
+        return `Sabar ya kak, katalog wisatanya lagi dimuat. Coba ulangi sebentar lagi ya!${tombolCS}`;
+    }
+
+    const q = String(pesanUser || '').toLowerCase();
+
+    const buatKartuWisata = (w, tampilkanTiketPenuh = false) =>
+        `<div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">` +
+        `<strong>🏝️ ${w.nama}</strong> (${w.kategoriLabel})<br>` +
+        `📍 ${w.lokasiTeks}<br>` +
+        (tampilkanTiketPenuh
+            ? `🕒 Jam Buka: ${w.jamBuka}<br>💰 <strong>Tiket:</strong> ${w.tiketList.join('; ')}<br>`
+            : `💰 <strong>Tiket:</strong> ${w.tiketList[0]}<br>`) +
+        `✨ <em>${w.deskripsi}</em><br>` +
+        `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
+        `</div>`;
+
+    const cocokNama = daftarWisataData.filter((w) =>
+        q.includes(w.nama.toLowerCase()) ||
+        w.nama.toLowerCase().split(' ').some((kata) => kata.length > 3 && q.includes(kata))
+    );
+
+    if (cocokNama.length > 0) {
+        return `Ini detail lengkap buat <strong>${cocokNama[0].nama}</strong>, kak:${buatKartuWisata(cocokNama[0], true)}`;
+    }
+
+    let batasBudget = null;
+    const matchRibuan = q.match(/(\d+)\s*(rb|ribu|k)\b/);
+    const matchAngkaPenuh = q.match(/rp\s*([\d.]+)|(\d{4,7})/);
+    if (matchRibuan) {
+        batasBudget = parseInt(matchRibuan[1], 10) * 1000;
+    } else if (matchAngkaPenuh) {
+        const angkaBersih = (matchAngkaPenuh[1] || matchAngkaPenuh[2] || '').replace(/\./g, '');
+        if (angkaBersih) batasBudget = parseInt(angkaBersih, 10);
+    }
+
+    if (batasBudget && !Number.isNaN(batasBudget)) {
+        const ramahBudget = daftarWisataData.filter((w) => (w.hargaDasar || 0) <= batasBudget);
+        if (ramahBudget.length > 0) {
+            const kartuBudget = ramahBudget.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
+            return `Dengan budget sekitar <strong>Rp ${batasBudget.toLocaleString('id-ID')}</strong>, destinasi ini masuk banget buat dikunjungi:${kartuBudget}`;
+        }
+    }
+
+    const cocokKat = daftarWisataData.filter((w) =>
+        q.includes(w.kategoriLabel.toLowerCase())
+    );
+
+    if (cocokKat.length > 0) {
+        const kartuKat = cocokKat.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
+        return `Kalau lagi cari wisata <strong>${cocokKat[0].kategoriLabel}</strong> di Lombok, ini rekomendasi terbaiknya:${kartuKat}`;
+    }
+
+    const saranAcak = daftarWisataData.slice(0, 2).map((w) => buatKartuWisata(w, false)).join('');
+    return (
+        `Aku siap bantu cariin destinasi seru atau info booking di Lombok! Coba sebutkan nama tempat, kategori (<strong>pantai</strong>, <strong>bukit</strong>, <strong>air terjun</strong>), atau kisaran <em>budget</em> kamu.${saranAcak}<br>${tombolCS}`
+    );
+}
+
+async function kirimPesanKeBot(pesanUser) {
+    tambahBubbleChat(pesanUser, 'user');
+    riwayatChat.push({ role: 'user', text: pesanUser });
+
+    if (csModeAktif) {
+        await kirimPesanLanjutanKeCS(pesanUser);
+        return;
+    }
+
+    if (apakahMasalahPembayaranAtauCS(pesanUser)) {
+        tambahBubbleChat(
+            `Untuk kendala pembayaran atau bantuan langsung dari tim kami, silakan kirim laporan lewat formulir CS Telegram di bawah ini:`,
+            'bot'
+        );
+        tampilkanFormLaporCS(pesanUser);
+        return;
+    }
+
+    const bubbleLoading = tambahBubbleChat('<em>⏳ Sedang mengetik...</em>', 'bot');
+    const msgContainer = document.getElementById('chatbotMessages');
+
+    try {
+        const konteksLengkap = kumpulkanKonteksLengkapWeb();
+
+        const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: pesanUser,
+                history: riwayatChat.slice(-6),
+                context: konteksLengkap,
+                katalog: konteksLengkap
+            })
+        });
+
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await res.json() : {};
+
+        if (res.ok && data.reply) {
+            bubbleLoading.innerHTML = data.reply.replace(/\n/g, '<br>');
+            riwayatChat.push({ role: 'model', text: data.reply });
+            if (typeof data.auto_focus_id === 'number') {
+                fokusKeKartuWisata(data.auto_focus_id);
+            }
+            if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+            return;
+        }
+
+        const alasan = data.error || `Status ${res.status}`;
+        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (${alasan}):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+    } catch (err) {
+        console.error(err);
+        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (gangguan koneksi):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+}
+
+
 function jawabDariKatalogLokal(pesanUser) {
     const tombolCS = `<button type="button" onclick="tampilkanFormLaporCS(${JSON.stringify(pesanUser)})" style="margin-top:8px; background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.82rem;">🚨 Lapor ke CS Telegram</button>`;
 
