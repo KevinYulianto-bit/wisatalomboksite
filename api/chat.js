@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return res.status(500).json({ error: 'API Key belum diset di Vercel' });
+      return res.status(500).json({ error: 'GEMINI_API_KEY belum diset di Environment Variables Vercel.' });
     }
 
     if (!message || typeof message !== 'string') {
@@ -21,8 +21,8 @@ ${katalog}
 
 Aturan Wajib:
 1. Gunakan tag HTML (<strong>, <em>, <br>). Jangan gunakan tanda bintang markdown (**).
-2. Jika user bertanya tentang wisata, harga tiket, jam buka, lokasi, atau minta rekomendasi, LANGSUNG jawab dan tampilkan rekomendasi yang relevan tanpa perlu meminta konfirmasi "Setuju" terlebih dahulu.
-3. Hanya tanyakan klarifikasi singkat jika permintaan user benar-benar ambigu (misalnya sekadar menyapa "halo" tanpa menyebut kebutuhan wisata).
+2. Jika user bertanya tentang wisata, harga tiket, jam buka, lokasi, atau minta rekomendasi, LANGSUNG jawab dan tampilkan rekomendasi yang relevan tanpa meminta konfirmasi "Setuju".
+3. Hanya tanyakan klarifikasi singkat jika user hanya menyapa tanpa menyebut kebutuhan wisata.
 4. Saat menampilkan rekomendasi wisata, gunakan format HTML persis seperti ini:
 <div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">
 <strong>🏝️ Nama Wisata</strong> (Kategori)<br>
@@ -60,8 +60,7 @@ Aturan Wajib:
           contents,
           generationConfig: {
             temperature: 0.5,
-            maxOutputTokens: 450,
-            thinkingConfig: { thinkingBudget: 0 }
+            maxOutputTokens: 500
           }
         })
       }
@@ -70,7 +69,9 @@ Aturan Wajib:
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(500).json({ error: data.error?.message || 'Error dari Google API' });
+      return res.status(response.status).json({
+        error: data.error?.message || 'Error dari Google Gemini API'
+      });
     }
 
     let teksBalasan = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, silakan coba lagi.';
