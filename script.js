@@ -1177,7 +1177,20 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Chatbot UI Handler
+// Chatbot UI Handler & Eskalasi CS Telegram
+const csSessionId = 'CS' + Math.floor(100000 + Math.random() * 900000);
+let csLastReplyId = 0;
+const csStartTime = Math.floor(Date.now() / 1000) - 10;
+let csPollingTimer = null;
+
+function escapeHtmlChat(teks) {
+    return String(teks || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+}
+
 function tambahBubbleChat(teks, pengirim = 'bot') {
     const msgContainer = document.getElementById('chatbotMessages');
     const div = document.createElement('div');
@@ -1191,12 +1204,146 @@ function tambahBubbleChat(teks, pengirim = 'bot') {
 }
 
 tambahBubbleChat(
-    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok!`
+    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok atau lapor masalah pembayaran ke CS.`
 );
 
+function apakahMasalahPembayaranAtauCS(pesanUser) {
+    const q = String(pesanUser || '').toLowerCase();
+    return /\b(bayar|pembayaran|transfer|qris|struk|kode booking|gagal bayar|salah transfer|belum masuk|verifikasi|cs|admin|manusia|komplain|lapor)\b/.test(q);
+}
+
+function tampilkanFormLaporCS(pesanAwal = '') {
+    const msgContainer = document.getElementById('chatbotMessages');
+    if (!msgContainer) return;
+
+    const lama = document.getElementById('csReportBox');
+    if (lama) lama.remove();
+
+    const namaBawaan = (typeof currentUser !== 'undefined' && currentUser && currentUser.nama)
+        ? currentUser.nama
+        : '';
+
+    const box = document.createElement('div');
+    box.id = 'csReportBox';
+    box.className = 'chat-bubble bot';
+    box.style.cssText = 'background:#fffbeb; border-left:4px solid #f59e0b; color:#0f172a;';
+    box.innerHTML = `
+        <div><strong>🚨 Lapor Masalah Pembayaran / Hubungi CS</strong></div>
+        <div style="font-size:0.82rem; color:#475569; margin:4px 0 8px;">Sesi: <strong>#${csSessionId}</strong> · Pesan akan diteruskan ke CS di Telegram dan balasannya muncul di sini.</div>
+        <input type="text" id="csInputNama" value="${escapeHtmlChat(namaBawaan)}" placeholder="Nama kamu" style="width:100%; padding:7px 9px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; box-sizing:border-box;">
+        <textarea id="csInputPesan" rows="2" placeholder="Tulis kendala pembayaran, kode booking, atau pertanyaan ke CS..." style="width:100%; padding:7px 9px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; box-sizing:border-box;">${escapeHtmlChat(pesanAwal)}</textarea>
+        <button type="button" id="btnKirimKeCSTelegram" style="background:#0284c7; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-weight:bold; font-size:0.84rem; cursor:pointer; width:100%;">📨 Kirim Laporan ke CS Telegram</button>
+        <div id="csStatusKirim" style="font-size:0.8rem; margin-top:6px;"></div>
+    `;
+
+    msgContainer.appendChild(box);
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+
+    const btnKirim = document.getElementById('btnKirimKeCSTelegram');
+    if (btnKirim) {
+        btnKirim.addEventListener('click', kirimLaporanCSTelegram);
+    }
+}
+
+async function tarikBalasanCSTelegram() {
+    try {
+        const params = new URLSearchParams({
+            sessionId: csSessionId,
+            after: String(csLastReplyId),
+            since: String(csStartTime)
+        });
+        const res = await fetch(`/api/cs-telegram?${params.toString()}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.replies) || data.replies.length === 0) return;
+
+        data.replies.forEach((rep) => {
+            if (rep.id > csLastReplyId) {
+                csLastReplyId = rep.id;
+            }
+            tambahBubbleChat(
+                `<strong>👨‍💼 CS Lombok24jamSupport:</strong><br>${escapeHtmlChat(rep.text)}`,
+                'bot'
+            );
+        });
+    } catch (err) {
+        console.error('Gagal menarik balasan CS:', err);
+    }
+}
+
+function mulaiPollingBalasanCS() {
+    if (csPollingTimer) return;
+    tarikBalasanCSTelegram();
+    csPollingTimer = setInterval(tarikBalasanCSTelegram, 4000);
+}
+
+async function kirimLaporanCSTelegram() {
+    const namaEl = document.getElementById('csInputNama');
+    const pesanEl = document.getElementById('csInputPesan');
+    const statusEl = document.getElementById('csStatusKirim');
+    const btnKirim = document.getElementById('btnKirimKeCSTelegram');
+
+    const nama = (namaEl?.value || 'Pengunjung').trim();
+    const message = (pesanEl?.value || '').trim();
+
+    if (!message) {
+        if (statusEl) {
+            statusEl.style.color = '#dc2626';
+            statusEl.textContent = 'Isi dulu detail masalah atau kode booking kamu.';
+        }
+        return;
+    }
+
+    if (btnKirim) {
+        btnKirim.disabled = true;
+        btnKirim.textContent = 'Mengirim ke CS...';
+    }
+    if (statusEl) {
+        statusEl.style.color = '#334155';
+        statusEl.textContent = 'Menghubungkan ke Telegram CS...';
+    }
+
+    try {
+        const res = await fetch('/api/cs-telegram', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sessionId: csSessionId,
+                nama,
+                message
+            })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Status ${res.status}`);
+        }
+
+        if (statusEl) {
+            statusEl.style.color = '#15803d';
+            statusEl.textContent = `✅ Terkirim (#${csSessionId}). Menunggu balasan CS...`;
+        }
+        if (pesanEl) pesanEl.value = '';
+        mulaiPollingBalasanCS();
+    } catch (err) {
+        console.error(err);
+        if (statusEl) {
+            statusEl.style.color = '#dc2626';
+            statusEl.textContent = `❌ Gagal mengirim: ${err.message}`;
+        }
+    } finally {
+        if (btnKirim) {
+            btnKirim.disabled = false;
+            btnKirim.textContent = '📨 Kirim Laporan ke CS Telegram';
+        }
+    }
+}
+
 function jawabDariKatalogLokal(pesanUser) {
+    const tombolCS = `<button type="button" onclick="tampilkanFormLaporCS(${JSON.stringify(pesanUser)})" style="margin-top:8px; background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.82rem;">🚨 Lapor ke CS Telegram</button>`;
+
     if (!Array.isArray(window.daftarWisataData) || window.daftarWisataData.length === 0) {
-        return 'Maaf, katalog wisata sedang dimuat. Silakan coba beberapa saat lagi.';
+        return `Maaf, katalog wisata sedang dimuat. Silakan coba beberapa saat lagi.${tombolCS}`;
     }
 
     const q = pesanUser.toLowerCase();
@@ -1239,13 +1386,23 @@ function jawabDariKatalogLokal(pesanUser) {
 
     return (
         `Halo! Silakan tanyakan nama destinasi (seperti <strong>Pantai Tanjung Aan</strong>, <strong>Bukit Merese</strong>, atau <strong>Gunung Rinjani</strong>) ` +
-        `atau kategori seperti <strong>pantai</strong>, <strong>bukit</strong>, atau <strong>air terjun</strong>.`
+        `atau kategori seperti <strong>pantai</strong>, <strong>bukit</strong>, atau <strong>air terjun</strong>.<br>${tombolCS}`
     );
 }
 
 async function kirimPesanKeBot(pesanUser) {
     tambahBubbleChat(pesanUser, 'user');
     riwayatChat.push({ role: 'user', text: pesanUser });
+
+    if (apakahMasalahPembayaranAtauCS(pesanUser)) {
+        tambahBubbleChat(
+            `Untuk kendala pembayaran atau bantuan langsung dari tim kami, silakan kirim laporan lewat formulir CS Telegram di bawah ini:`,
+            'bot'
+        );
+        tampilkanFormLaporCS(pesanUser);
+        return;
+    }
+
     const bubbleLoading = tambahBubbleChat('<em>⏳ Sedang mengetik...</em>', 'bot');
     const msgContainer = document.getElementById('chatbotMessages');
 
