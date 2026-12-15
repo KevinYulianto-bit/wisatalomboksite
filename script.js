@@ -1178,7 +1178,6 @@ document.addEventListener('click', (e) => {
 });
 
 // Chatbot UI Handler & Eskalasi CS Telegram
-// Chatbot UI Handler & Eskalasi CS Telegram
 const csSessionId = 'CS' + Math.floor(100000 + Math.random() * 900000);
 let csLastReplyId = 0;
 const csStartTime = Math.floor(Date.now() / 1000) - 10;
@@ -1454,13 +1453,13 @@ function jawabDariKatalogLokal(pesanUser) {
         `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
         `</div>`;
 
-    const cocokNama = daftarWisataData.filter((w) =>
-        q.includes(w.nama.toLowerCase()) ||
-        w.nama.toLowerCase().split(' ').some((kata) => kata.length > 3 && q.includes(kata))
-    );
-
-    if (cocokNama.length > 0) {
-        return `Ini detail lengkap buat <strong>${cocokNama[0].nama}</strong>, kak:${buatKartuWisata(cocokNama[0], true)}`;
+    if (/\b(booking|pesan|cara|fitur|website|web|metode|cek tiket)\b/.test(q)) {
+        return (
+            `Berikut panduan layanan di <strong>Wisata Alam Lombok</strong>:<br>` +
+            `1️⃣ <strong>Booking Tiket:</strong> Klik destinasi pilihanmu → klik <em>Booking</em> → isi data pengunjung, tanggal, dan metode pembayaran (<strong>QRIS, Transfer BCA, atau E-Wallet</strong>) untuk mendapat Kode Booking <code>LMB-xxxxxx</code>.<br>` +
+            `2️⃣ <strong>Cek Tiket:</strong> Gunakan tombol <em>Cek Tiket</em> di menu atas dengan Kode Booking kamu.<br>` +
+            `3️⃣ <strong>Kendala Pembayaran:</strong> Klik tombol di bawah untuk terhubung langsung ke CS Telegram.${tombolCS}`
+        );
     }
 
     let batasBudget = null;
@@ -1473,27 +1472,40 @@ function jawabDariKatalogLokal(pesanUser) {
         if (angkaBersih) batasBudget = parseInt(angkaBersih, 10);
     }
 
+    const kategoriDicari = daftarWisataData.find((w) => q.includes(w.kategoriLabel.toLowerCase()))?.kategoriLabel || null;
+
     if (batasBudget && !Number.isNaN(batasBudget)) {
-        const ramahBudget = daftarWisataData.filter((w) => (w.hargaDasar || 0) <= batasBudget);
-        if (ramahBudget.length > 0) {
-            const kartuBudget = ramahBudget.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
-            return `Dengan budget sekitar <strong>Rp ${batasBudget.toLocaleString('id-ID')}</strong>, destinasi ini masuk banget buat dikunjungi:${kartuBudget}`;
+        const hasilBudget = daftarWisataData.filter((w) => {
+            const masukBudget = (w.hargaDasar || 0) <= batasBudget;
+            const masukKategori = !kategoriDicari || w.kategoriLabel.toLowerCase() === kategoriDicari.toLowerCase();
+            return masukBudget && masukKategori;
+        });
+
+        if (hasilBudget.length > 0) {
+            const kartuBudget = hasilBudget.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
+            const labelKat = kategoriDicari ? ` wisata <strong>${kategoriDicari}</strong>` : ' destinasi';
+            return `Dengan budget <strong>Rp ${batasBudget.toLocaleString('id-ID')}</strong>, ini rekomendasi${labelKat} yang cocok:${kartuBudget}`;
         }
     }
 
-    const cocokKat = daftarWisataData.filter((w) =>
-        q.includes(w.kategoriLabel.toLowerCase())
+    const kataUmum = ['pantai', 'bukit', 'gunung', 'danau', 'air', 'terjun', 'wisata', 'lombok', 'tanjung', 'batu'];
+    const cocokNama = daftarWisataData.filter((w) =>
+        q.includes(w.nama.toLowerCase()) ||
+        w.nama.toLowerCase().split(' ').some((kata) => kata.length > 3 && !kataUmum.includes(kata) && q.includes(kata))
     );
 
-    if (cocokKat.length > 0) {
-        const kartuKat = cocokKat.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
-        return `Kalau lagi cari wisata <strong>${cocokKat[0].kategoriLabel}</strong> di Lombok, ini rekomendasi terbaiknya:${kartuKat}`;
+    if (cocokNama.length > 0) {
+        return `Ini detail lengkap buat <strong>${cocokNama[0].nama}</strong>, kak:${buatKartuWisata(cocokNama[0], true)}`;
     }
 
-    const saranAcak = daftarWisataData.slice(0, 2).map((w) => buatKartuWisata(w, false)).join('');
-    return (
-        `Aku siap bantu cariin destinasi seru atau info booking di Lombok! Coba sebutkan nama tempat, kategori (<strong>pantai</strong>, <strong>bukit</strong>, <strong>air terjun</strong>), atau kisaran <em>budget</em> kamu.${saranAcak}<br>${tombolCS}`
-    );
+    if (kategoriDicari) {
+        const cocokKat = daftarWisataData.filter((w) => w.kategoriLabel.toLowerCase() === kategoriDicari.toLowerCase());
+        const kartuKat = cocokKat.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
+        return `Ini rekomendasi wisata <strong>${kategoriDicari}</strong> terbaik di Lombok:${kartuKat}`;
+    }
+
+    const saranUmum = daftarWisataData.slice(0, 3).map((w) => buatKartuWisata(w, false)).join('');
+    return `Ini beberapa rekomendasi destinasi seru di Lombok yang bisa kamu kunjungi:${saranUmum}`;
 }
 
 async function kirimPesanKeBot(pesanUser) {
@@ -1544,12 +1556,11 @@ async function kirimPesanKeBot(pesanUser) {
             return;
         }
 
-        const alasan = data.error || `Status ${res.status}`;
-        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (${alasan}):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        bubbleLoading.innerHTML = jawabDariKatalogLokal(pesanUser);
         if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
     } catch (err) {
         console.error(err);
-        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (gangguan koneksi):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        bubbleLoading.innerHTML = jawabDariKatalogLokal(pesanUser);
         if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 }
