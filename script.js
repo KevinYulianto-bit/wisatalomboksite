@@ -1205,7 +1205,7 @@ function tambahBubbleChat(teks, pengirim = 'bot') {
 }
 
 tambahBubbleChat(
-    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok atau lapor masalah pembayaran ke CS.`
+    `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok atau jika ada kendala bisa langsung chat ke CS HUMAN 24 Jam.`
 );
 
 function apakahMasalahPembayaranAtauCS(pesanUser) {
