@@ -1182,6 +1182,7 @@ const csSessionId = 'CS' + Math.floor(100000 + Math.random() * 900000);
 let csLastReplyId = 0;
 const csStartTime = Math.floor(Date.now() / 1000) - 10;
 let csPollingTimer = null;
+let csModeAktif = false;
 
 function escapeHtmlChat(teks) {
     return String(teks || '')
@@ -1210,6 +1211,18 @@ tambahBubbleChat(
 function apakahMasalahPembayaranAtauCS(pesanUser) {
     const q = String(pesanUser || '').toLowerCase();
     return /\b(bayar|pembayaran|transfer|qris|struk|kode booking|gagal bayar|salah transfer|belum masuk|verifikasi|cs|admin|manusia|komplain|lapor)\b/.test(q);
+}
+
+function akhiriSesiCS() {
+    csModeAktif = false;
+    if (csPollingTimer) {
+        clearInterval(csPollingTimer);
+        csPollingTimer = null;
+    }
+    tambahBubbleChat(
+        `✅ Sesi dengan CS telah diakhiri. Sekarang kamu kembali terhubung dengan asisten AI <strong>Lombok24jamSupport</strong>.`,
+        'bot'
+    );
 }
 
 function tampilkanFormLaporCS(pesanAwal = '') {
@@ -1277,6 +1290,44 @@ function mulaiPollingBalasanCS() {
     csPollingTimer = setInterval(tarikBalasanCSTelegram, 4000);
 }
 
+async function kirimPesanLanjutanKeCS(pesanUser) {
+    const namaUser = (typeof currentUser !== 'undefined' && currentUser && currentUser.nama)
+        ? currentUser.nama
+        : (document.getElementById('csInputNama')?.value || 'Pengunjung').trim();
+
+    try {
+        const res = await fetch('/api/cs-telegram', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sessionId: csSessionId,
+                nama: namaUser,
+                message: pesanUser
+            })
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        if (rawText) {
+            try {
+                data = JSON.parse(rawText);
+            } catch {
+                throw new Error(
+                    res.status === 405
+                        ? 'Jalankan lewat vercel dev atau URL Vercel (Live Server tidak menjalankan /api/cs-telegram)'
+                        : `Respons server tidak valid (HTTP ${res.status})`
+                );
+            }
+        }
+
+        if (!res.ok || !data.ok) {
+            throw new Error(data.error || `Gagal mengirim (HTTP ${res.status})`);
+        }
+    } catch (err) {
+        tambahBubbleChat(`⚠️ Gagal meneruskan pesan ke CS: ${escapeHtmlChat(err.message)}`, 'bot');
+    }
+}
+
 async function kirimLaporanCSTelegram() {
     const namaEl = document.getElementById('csInputNama');
     const pesanEl = document.getElementById('csInputPesan');
@@ -1296,11 +1347,11 @@ async function kirimLaporanCSTelegram() {
 
     if (btnKirim) {
         btnKirim.disabled = true;
-        btnKirim.textContent = 'Mengirim ke CS...';
+        btnKirim.textContent = 'Menghubungkan ke CS...';
     }
     if (statusEl) {
         statusEl.style.color = '#334155';
-        statusEl.textContent = 'Menghubungkan ke Telegram CS...';
+        statusEl.textContent = 'Mengirim pesan ke Telegram CS...';
     }
 
     try {
@@ -1313,23 +1364,42 @@ async function kirimLaporanCSTelegram() {
                 message
             })
         });
-        const data = await res.json();
+
+        const rawText = await res.text();
+        let data = {};
+        if (rawText) {
+            try {
+                data = JSON.parse(rawText);
+            } catch {
+                throw new Error(
+                    res.status === 405
+                        ? 'Jalankan lewat vercel dev atau URL Vercel (Live Server tidak menjalankan /api/cs-telegram)'
+                        : `Respons server tidak valid (HTTP ${res.status})`
+                );
+            }
+        }
 
         if (!res.ok || !data.ok) {
-            throw new Error(data.error || `Status ${res.status}`);
+            throw new Error(data.error || `Gagal mengirim (HTTP ${res.status})`);
         }
 
-        if (statusEl) {
-            statusEl.style.color = '#15803d';
-            statusEl.textContent = `✅ Terkirim (#${csSessionId}). Menunggu balasan CS...`;
-        }
-        if (pesanEl) pesanEl.value = '';
+        const boxForm = document.getElementById('csReportBox');
+        if (boxForm) boxForm.remove();
+
+        csModeAktif = true;
+        tambahBubbleChat(escapeHtmlChat(message), 'user');
+        tambahBubbleChat(
+            `✅ Terhubung dengan CS (<strong>#${csSessionId}</strong>). Silakan lanjut balas langsung lewat kolom chat di bawah.<br>` +
+            `<button type="button" onclick="akhiriSesiCS()" style="margin-top:6px; background:#64748b; color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:0.78rem; cursor:pointer;">Selesai & Kembali ke AI</button>`,
+            'bot'
+        );
+
         mulaiPollingBalasanCS();
     } catch (err) {
         console.error(err);
         if (statusEl) {
             statusEl.style.color = '#dc2626';
-            statusEl.textContent = `❌ Gagal mengirim: ${err.message}`;
+            statusEl.textContent = `❌ ${err.message}`;
         }
     } finally {
         if (btnKirim) {
@@ -1393,6 +1463,11 @@ function jawabDariKatalogLokal(pesanUser) {
 async function kirimPesanKeBot(pesanUser) {
     tambahBubbleChat(pesanUser, 'user');
     riwayatChat.push({ role: 'user', text: pesanUser });
+
+    if (csModeAktif) {
+        await kirimPesanLanjutanKeCS(pesanUser);
+        return;
+    }
 
     if (apakahMasalahPembayaranAtauCS(pesanUser)) {
         tambahBubbleChat(
