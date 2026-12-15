@@ -1241,7 +1241,7 @@ function tampilkanFormLaporCS(pesanAwal = '') {
     box.className = 'chat-bubble bot';
     box.style.cssText = 'background:#fffbeb; border-left:4px solid #f59e0b; color:#0f172a;';
     box.innerHTML = `
-        <div><strong>🚨 Lapor Masalah Pembayaran / Hubungi CS</strong></div>
+        <div><strong>Silahkan Anda Jelaskan Keluhan Yang Dialami</strong></div>
         <div style="font-size:0.82rem; color:#475569; margin:4px 0 8px;">Sesi: <strong>#${csSessionId}</strong> · Pesan akan diteruskan ke CS di Telegram dan balasannya muncul di sini.</div>
         <input type="text" id="csInputNama" value="${escapeHtmlChat(namaBawaan)}" placeholder="Nama kamu" style="width:100%; padding:7px 9px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; box-sizing:border-box;">
         <textarea id="csInputPesan" rows="2" placeholder="Tulis kendala pembayaran, kode booking, atau pertanyaan ke CS..." style="width:100%; padding:7px 9px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem; box-sizing:border-box;">${escapeHtmlChat(pesanAwal)}</textarea>
