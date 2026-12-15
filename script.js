@@ -1178,6 +1178,7 @@ document.addEventListener('click', (e) => {
 });
 
 // Chatbot UI Handler & Eskalasi CS Telegram
+// Chatbot UI Handler & Eskalasi CS Telegram
 const csSessionId = 'CS' + Math.floor(100000 + Math.random() * 900000);
 let csLastReplyId = 0;
 const csStartTime = Math.floor(Date.now() / 1000) - 10;
@@ -1527,117 +1528,6 @@ async function kirimPesanKeBot(pesanUser) {
                 history: riwayatChat.slice(-6),
                 context: konteksLengkap,
                 katalog: konteksLengkap
-            })
-        });
-
-        const contentType = res.headers.get('content-type') || '';
-        const data = contentType.includes('application/json') ? await res.json() : {};
-
-        if (res.ok && data.reply) {
-            bubbleLoading.innerHTML = data.reply.replace(/\n/g, '<br>');
-            riwayatChat.push({ role: 'model', text: data.reply });
-            if (typeof data.auto_focus_id === 'number') {
-                fokusKeKartuWisata(data.auto_focus_id);
-            }
-            if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
-            return;
-        }
-
-        const alasan = data.error || `Status ${res.status}`;
-        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (${alasan}):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
-        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
-    } catch (err) {
-        console.error(err);
-        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (gangguan koneksi):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
-        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
-    }
-}
-
-
-function jawabDariKatalogLokal(pesanUser) {
-    const tombolCS = `<button type="button" onclick="tampilkanFormLaporCS(${JSON.stringify(pesanUser)})" style="margin-top:8px; background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.82rem;">🚨 Lapor ke CS Telegram</button>`;
-
-    if (!Array.isArray(window.daftarWisataData) || window.daftarWisataData.length === 0) {
-        return `Maaf, katalog wisata sedang dimuat. Silakan coba beberapa saat lagi.${tombolCS}`;
-    }
-
-    const q = pesanUser.toLowerCase();
-    const cocokNama = daftarWisataData.filter((w) =>
-        q.includes(w.nama.toLowerCase()) ||
-        w.nama.toLowerCase().split(' ').some((kata) => kata.length > 3 && q.includes(kata))
-    );
-
-    if (cocokNama.length > 0) {
-        const w = cocokNama[0];
-        return (
-            `<div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">` +
-            `<strong>🏝️ ${w.nama}</strong> (${w.kategoriLabel})<br>` +
-            `📍 ${w.lokasiTeks}<br>` +
-            `🕒 Jam Buka: ${w.jamBuka}<br>` +
-            `💰 <strong>Tiket:</strong> ${w.tiketList.join('; ')}<br>` +
-            `✨ <em>${w.deskripsi}</em><br>` +
-            `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
-            `</div>`
-        );
-    }
-
-    const cocokKat = daftarWisataData.filter((w) =>
-        q.includes(w.kategoriLabel.toLowerCase())
-    );
-
-    if (cocokKat.length > 0) {
-        const kartuList = cocokKat.slice(0, 3).map((w) =>
-            `<div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">` +
-            `<strong>🏝️ ${w.nama}</strong> (${w.kategoriLabel})<br>` +
-            `📍 ${w.lokasiTeks}<br>` +
-            `💰 <strong>Tiket:</strong> ${w.tiketList[0]}<br>` +
-            `✨ <em>${w.deskripsi}</em><br>` +
-            `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
-            `</div>`
-        ).join('');
-
-        return `Berikut rekomendasi wisata <strong>${cocokKat[0].kategoriLabel}</strong> di Lombok:${kartuList}`;
-    }
-
-    return (
-        `Halo! Silakan tanyakan nama destinasi (seperti <strong>Pantai Tanjung Aan</strong>, <strong>Bukit Merese</strong>, atau <strong>Gunung Rinjani</strong>) ` +
-        `atau kategori seperti <strong>pantai</strong>, <strong>bukit</strong>, atau <strong>air terjun</strong>.<br>${tombolCS}`
-    );
-}
-
-async function kirimPesanKeBot(pesanUser) {
-    tambahBubbleChat(pesanUser, 'user');
-    riwayatChat.push({ role: 'user', text: pesanUser });
-
-    if (csModeAktif) {
-        await kirimPesanLanjutanKeCS(pesanUser);
-        return;
-    }
-
-    if (apakahMasalahPembayaranAtauCS(pesanUser)) {
-        tambahBubbleChat(
-            `Untuk kendala pembayaran atau bantuan langsung dari tim kami, silakan kirim laporan lewat formulir CS Telegram di bawah ini:`,
-            'bot'
-        );
-        tampilkanFormLaporCS(pesanUser);
-        return;
-    }
-
-    const bubbleLoading = tambahBubbleChat('<em>⏳ Sedang mengetik...</em>', 'bot');
-    const msgContainer = document.getElementById('chatbotMessages');
-
-    try {
-        const katalogWisataUntukAI = daftarWisataData.map(w =>
-            `[ID:${w.id}] ${w.nama} | Kategori: ${w.kategoriLabel} | Lokasi: ${w.lokasiTeks} | Jam: ${w.jamBuka} | Tiket: ${w.tiketList.join('; ')} | Deskripsi: ${w.deskripsi}`
-        ).join('\n');
-
-        const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: pesanUser,
-                history: riwayatChat.slice(-4),
-                katalog: katalogWisataUntukAI
             })
         });
 
