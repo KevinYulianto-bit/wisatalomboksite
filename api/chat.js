@@ -4,36 +4,55 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message, katalog = '' } = req.body || {};
+    const { message, history = [], katalog = '' } = req.body || {};
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({ error: 'GEMINI_API_KEY belum diset di Vercel' });
     }
 
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Pesan kosong' });
+    if (!message || typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Pesan tidak boleh kosong' });
     }
 
+    const cleanMessage = message.trim();
+
     const systemPrompt = `Kamu adalah "Lombok24jamSupport", asisten AI resmi wisata alam Lombok.
-Jawab singkat, ramah, dan langsung berdasarkan katalog berikut:
+Jawab ramah, jelas, dan tuntas berdasarkan katalog berikut:
 ${katalog}
 
-Aturan:
-- Gunakan tag HTML (<strong>, <em>, <br>), jangan pakai tanda bintang (**).
-- Jangan meminta konfirmasi "Setuju" sebelum memberikan informasi atau rekomendasi wisata.
-- Jika merekomendasikan wisata, gunakan format HTML:
+Aturan Wajib:
+1. Gunakan tag HTML (<strong>, <em>, <br>). Jangan gunakan tanda bintang markdown (**).
+2. Jika user meminta rekomendasi, tampilkan maksimal 3 wisata paling relevan agar balasan selalu utuh.
+3. Gunakan format HTML persis seperti ini untuk setiap kartu wisata:
 <div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">
 <strong>🏝️ Nama Wisata</strong> (Kategori)<br>
 📍 Lokasi<br>
 💰 <strong>Tiket:</strong> Harga Tiket<br>
 ✨ <em>Alasan singkat</em><br>
-<button class="btn-chat-visit" onclick="bukaWisataDariChat(ID_ANGKA)" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>
+<button type="button" class="btn-chat-visit" data-id="0" onclick="bukaWisataDariChat(0)" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>
 </div>
-- Ganti ID_ANGKA dengan ID wisata dari katalog, dan tambahkan [FOCUS:ID_ANGKA] di akhir jika merekomendasikan wisata tertentu.`;
+4. WAJIB ganti angka 0 pada data-id="0" dan bukaWisataDariChat(0) dengan angka ID asli wisata tersebut dari katalog (contoh: jika [ID:3], tulis data-id="3" onclick="bukaWisataDariChat(3)"). JANGAN pernah menulis teks "ID_ANGKA".
+5. Tambahkan [FOCUS:angka_id] di baris paling akhir untuk wisata utama yang direkomendasikan.`;
+
+    const formattedHistory = Array.isArray(history)
+      ? history
+          .slice(-4)
+          .filter((item) => item && typeof item.text === 'string' && item.text.trim() !== '')
+          .map((item) => ({
+            role: item.role === 'model' ? 'model' : 'user',
+            parts: [{ text: item.text }]
+          }))
+      : [];
+
+    const lastItem = formattedHistory[formattedHistory.length - 1];
+    const contents =
+      lastItem && lastItem.role === 'user' && lastItem.parts[0].text === cleanMessage
+        ? formattedHistory
+        : [...formattedHistory, { role: 'user', parts: [{ text: cleanMessage }] }];
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 9500);
 
     const geminiRes = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
@@ -43,10 +62,10 @@ Aturan:
         signal: controller.signal,
         body: JSON.stringify({
           system_instruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: message }] }],
+          contents,
           generationConfig: {
             temperature: 0.5,
-            maxOutputTokens: 350
+            maxOutputTokens: 1500
           }
         })
       }
@@ -80,7 +99,10 @@ Aturan:
 
     return res.status(200).json({ reply: teksBalasan, auto_focus_id: focusId });
   } catch (err) {
-    const pesan = err?.name === 'AbortError' ? 'Koneksi ke Gemini API timeout' : (err?.message || 'Error internal');
+    const pesan =
+      err?.name === 'AbortError'
+        ? 'Koneksi ke Gemini API timeout'
+        : (err?.message || 'Error internal');
     return res.status(500).json({ error: pesan });
   }
 }

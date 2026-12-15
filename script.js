@@ -133,6 +133,7 @@ rawArticles.forEach((art, index) => {
         fasilitas
     });
 });
+window.daftarWisataData = daftarWisataData;
 
 // 2. RENDER KARTU WISATA CLEAN DESIGN (Foto + Nama + Deskripsi Singkat + VISIT NOW)
 const containerClean = document.getElementById('daftarClean');
@@ -1193,10 +1194,60 @@ tambahBubbleChat(
     `Halo! Selamat datang di <strong>Lombok24jamSupport</strong> 🏝️. Silakan tanya seputar wisata Lombok!`
 );
 
+function jawabDariKatalogLokal(pesanUser) {
+    if (!Array.isArray(window.daftarWisataData) || window.daftarWisataData.length === 0) {
+        return 'Maaf, katalog wisata sedang dimuat. Silakan coba beberapa saat lagi.';
+    }
+
+    const q = pesanUser.toLowerCase();
+    const cocokNama = daftarWisataData.filter((w) =>
+        q.includes(w.nama.toLowerCase()) ||
+        w.nama.toLowerCase().split(' ').some((kata) => kata.length > 3 && q.includes(kata))
+    );
+
+    if (cocokNama.length > 0) {
+        const w = cocokNama[0];
+        return (
+            `<div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">` +
+            `<strong>🏝️ ${w.nama}</strong> (${w.kategoriLabel})<br>` +
+            `📍 ${w.lokasiTeks}<br>` +
+            `🕒 Jam Buka: ${w.jamBuka}<br>` +
+            `💰 <strong>Tiket:</strong> ${w.tiketList.join('; ')}<br>` +
+            `✨ <em>${w.deskripsi}</em><br>` +
+            `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
+            `</div>`
+        );
+    }
+
+    const cocokKat = daftarWisataData.filter((w) =>
+        q.includes(w.kategoriLabel.toLowerCase())
+    );
+
+    if (cocokKat.length > 0) {
+        const kartuList = cocokKat.slice(0, 3).map((w) =>
+            `<div class="chat-rek-item" style="background:#f8f9fa; padding:10px; border-radius:8px; margin-top:8px; border-left:4px solid #ffa62b;">` +
+            `<strong>🏝️ ${w.nama}</strong> (${w.kategoriLabel})<br>` +
+            `📍 ${w.lokasiTeks}<br>` +
+            `💰 <strong>Tiket:</strong> ${w.tiketList[0]}<br>` +
+            `✨ <em>${w.deskripsi}</em><br>` +
+            `<button type="button" class="btn-chat-visit" data-id="${w.id}" onclick="bukaWisataDariChat(${w.id})" style="margin-top:6px; background:#ffa62b; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">🔍 Lihat Detail & Booking →</button>` +
+            `</div>`
+        ).join('');
+
+        return `Berikut rekomendasi wisata <strong>${cocokKat[0].kategoriLabel}</strong> di Lombok:${kartuList}`;
+    }
+
+    return (
+        `Halo! Silakan tanyakan nama destinasi (seperti <strong>Pantai Tanjung Aan</strong>, <strong>Bukit Merese</strong>, atau <strong>Gunung Rinjani</strong>) ` +
+        `atau kategori seperti <strong>pantai</strong>, <strong>bukit</strong>, atau <strong>air terjun</strong>.`
+    );
+}
+
 async function kirimPesanKeBot(pesanUser) {
     tambahBubbleChat(pesanUser, 'user');
     riwayatChat.push({ role: 'user', text: pesanUser });
     const bubbleLoading = tambahBubbleChat('<em>⏳ Sedang mengetik...</em>', 'bot');
+    const msgContainer = document.getElementById('chatbotMessages');
 
     try {
         const katalogWisataUntukAI = daftarWisataData.map(w =>
@@ -1208,26 +1259,67 @@ async function kirimPesanKeBot(pesanUser) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 message: pesanUser,
-                history: riwayatChat.slice(-6),
+                history: riwayatChat.slice(-4),
                 katalog: katalogWisataUntukAI
             })
         });
 
-        const data = await res.json();
-        const msgContainer = document.getElementById('chatbotMessages');
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await res.json() : {};
+
         if (res.ok && data.reply) {
             bubbleLoading.innerHTML = data.reply.replace(/\n/g, '<br>');
             riwayatChat.push({ role: 'model', text: data.reply });
+            if (typeof data.auto_focus_id === 'number') {
+                fokusKeKartuWisata(data.auto_focus_id);
+            }
             if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
             return;
-        } else {
-            bubbleLoading.innerHTML = `⚠️ Kendala sistem AI.`;
         }
+
+        const alasan = data.error || `Status ${res.status}`;
+        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (${alasan}):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
     } catch (err) {
         console.error(err);
-        bubbleLoading.innerHTML = `Maaf, terjadi kendala jaringan.`;
+        bubbleLoading.innerHTML = `<em>⚠️ Mode katalog aktif (gangguan koneksi):</em><br>${jawabDariKatalogLokal(pesanUser)}`;
+        if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 }
+
+window.bukaWisataDariChat = function (id) {
+    const numericId = parseInt(id, 10);
+    if (Number.isNaN(numericId)) return;
+
+    const chatWin = document.getElementById('chatbotWindow');
+    if (chatWin) chatWin.classList.remove('buka');
+
+    if (typeof fokusKeKartuWisata === 'function') {
+        fokusKeKartuWisata(numericId);
+    }
+    if (typeof bukaModalDetail === 'function') {
+        bukaModalDetail(numericId);
+    }
+};
+
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.btn-chat-visit');
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    let id = btn.getAttribute('data-id');
+    if (!id) {
+        const onclickAttr = btn.getAttribute('onclick') || '';
+        const match = onclickAttr.match(/(\d+)/);
+        if (match) id = match[1];
+    }
+
+    if (id !== null && id !== undefined) {
+        window.bukaWisataDariChat(id);
+    }
+});
 
 document.addEventListener('submit', (e) => {
     const formEl = e.target.closest('#chatbotForm');
