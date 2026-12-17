@@ -57,6 +57,7 @@ h2 {
     align-items: center;
     gap: 16px;
     padding: 12px 32px;
+    background: #2E5AA7;
     background: var(--biru);
     box-shadow: 0 6px 22px rgba(20, 40, 79, 0.28);
 }
@@ -65,12 +66,38 @@ h2 {
     justify-self: start;
 }
 
+/* LOGO NAVBAR (Auto-Crop Lingkaran untuk Gambar Utuh logo-icon.png) */
 .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     color: var(--krem);
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     font-weight: 800;
     text-decoration: none;
     white-space: nowrap;
+}
+
+.logo-crop {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--krem);
+    background: #14284F;
+    flex-shrink: 0;
+}
+
+.logo-crop img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(2.15) translateY(10.75%);
+    transform-origin: center;
 }
 
 .nav-tengah {
@@ -1106,10 +1133,20 @@ h2 {
     flex-wrap: wrap;
 }
 
+/* LOGO STRUK BOOKING */
 .receipt-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 800;
     font-size: 1.2rem;
     color: var(--biru);
+}
+
+.receipt-logo .logo-crop {
+    width: 34px;
+    height: 34px;
+    border-color: var(--biru);
 }
 
 .receipt-status {
@@ -1435,6 +1472,12 @@ footer {
 
     .logo {
         font-size: 1.18rem;
+    }
+
+    /* UKURAN LOGO DI MOBILE */
+    .logo-crop {
+        width: 36px;
+        height: 36px;
     }
 
     .nav-tengah {

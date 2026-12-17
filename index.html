@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="logo-icon.png">
 <meta name="theme-color" content="#0d47a1">
 <script>
 if ('serviceWorker' in navigator) {
@@ -29,7 +30,12 @@ rel="stylesheet">
 <!-- ===== NAVBAR (Kiri: Logo | Tengah: Menu | Kanan: Search + Login) ===== -->
 <header class="navbar">
 <div class="nav-kiri">
-<a href="#home" class="logo">🏝️ Wisata Lombok</a>
+    <a href="#home" class="logo">
+        <span class="logo-crop">
+            <img src="logo-icon.png" alt="Logo Wisata Lombok">
+        </span>
+        <span>Wisata Lombok</span>
+    </a>
 </div>
 
 <nav class="nav-tengah">
@@ -802,7 +808,12 @@ alt="Gunung Rinjani">
 <div id="viewReceipt" class="sembunyi">
 <div class="receipt-card" id="printableReceipt">
 <div class="receipt-top">
-<div class="receipt-logo">🏝️ WISATA ALAM LOMBOK</div>
+    <div class="receipt-logo">
+        <span class="logo-crop">
+            <img src="logo-icon.png" alt="Logo Wisata Lombok">
+        </span>
+        <span>Wisata Lombok</span>
+    </div>
 <span class="receipt-status">MENUNGGU VERIFIKASI ADMIN</span>
 </div>
 <p class="receipt-subtitle">E-Ticket & Struk Resmi Kunjungan Wisata</p>
@@ -894,7 +905,7 @@ alt="Gunung Rinjani">
 <div class="chatbot-wrapper" id="chatbotWrapper">
 <button class="chatbot-toggle" id="chatbotToggle" type="button">
 <span class="chat-icon">💬</span>
-<span class="chat-text">Butuh Rekomendasi Wisata?Tanya AI</span>
+<span class="chat-text">Butuh Rekomendasi Wisata? Tanya AI</span>
 <span class="online-dot"></span>
 </button>
 
