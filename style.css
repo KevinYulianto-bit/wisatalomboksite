@@ -69,18 +69,11 @@ h2 {
 
 .nav-collapse {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     flex: 1 1 auto;
     min-width: 0;
     gap: 14px;
-}
-
-/* Spacer tak terlihat di sisi kiri .nav-collapse agar .nav-tengah simetris di tengah */
-.nav-collapse::before {
-    content: "";
-    display: block;
-    width: 0;
 }
 
 .nav-hamburger {
@@ -210,28 +203,24 @@ h2 {
 
 .nav-search-box {
     position: relative;
-    width: 215px;
-    flex-shrink: 0;
-}
-
-.nav-search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 190px;
+    display: block;
+    width: 210px;
     flex-shrink: 0;
 }
 
 .nav-search-box input {
+    display: block;
     width: 100%;
+    height: 36px;
     box-sizing: border-box;
-    padding: 7px 34px 7px 14px;
+    padding: 0 36px 0 14px;
     border-radius: 999px;
     border: 2px solid rgba(255, 255, 255, 0.3);
     background: rgba(255, 255, 255, 0.15);
     color: #fff;
     font-family: inherit;
     font-size: 0.8rem;
+    line-height: 1;
     outline: none;
     transition: all 0.25s ease;
 }
@@ -248,8 +237,8 @@ h2 {
 
 .search-icon {
     position: absolute;
-    right: 11px;
-    top: 50%;
+    right: 12px;
+    top: 18px;
     transform: translateY(-50%);
     font-size: 0.82rem;
     line-height: 1;
@@ -384,11 +373,11 @@ h2 {
     }
 
     .nav-search-box {
-        width: 165px;
+        width: 185px;
     }
 
     .nav-search-box input {
-        padding: 7px 32px 7px 12px;
+        padding: 0 34px 0 12px;
         font-size: 0.76rem;
     }
 
@@ -1634,7 +1623,22 @@ footer {
     }
 
     .nav-search-box {
+        display: block;
         width: 100%;
+    }
+
+    .nav-search-box input {
+        width: 100%;
+        height: 40px;
+        padding: 0 42px 0 16px;
+        font-size: 0.9rem;
+    }
+
+    .search-icon {
+        right: 14px;
+        top: 20px;
+        transform: translateY(-50%);
+        font-size: 0.92rem;
     }
 
     .search-suggestions {
@@ -2409,62 +2413,3 @@ footer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-
-/* ===== FIX KHUSUS NAVBAR KANAN (TAMPILAN WINDOWS) ===== */
-header,
-.navbar,
-nav {
-    box-sizing: border-box;
-}
-
-/* Paksa wadah kanan navbar sejajar ke samping (row) & tidak wrap */
-.nav-right,
-.nav-actions,
-.navbar-actions,
-.header-right {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: flex-end;
-    gap: 8px;
-    width: auto !important;
-    flex-shrink: 0;
-}
-
-/* Cegah tombol menumpuk atau melebar berlebihan di Windows */
-.nav-right > *,
-.nav-actions > *,
-.navbar-actions > *,
-.header-right > *,
-.btn-cek-tiket,
-.btn-login-daftar {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
-    width: auto !important;
-    max-width: none !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 0 14px !important;
-    margin: 0 !important;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    line-height: 1;
-    flex-shrink: 0;
-}
-
-/* Atur ukuran search bar agar tidak mendesak tombol ke bawah */
-header input[type="search"],
-header input[type="text"],
-.navbar input {
-    min-width: 140px;
-    width: 190px;
-    max-width: 190px;
-    height: 36px;
-    box-sizing: border-box;
-}
-
