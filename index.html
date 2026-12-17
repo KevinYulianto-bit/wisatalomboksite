@@ -729,15 +729,41 @@
                 </div>
 
                 <!-- VIEW 2: FORM IDENTITAS & PEMBAYARAN -->
-                <div id="viewBookingForm" class="sembunyi">
+            <div id="viewBookingForm" class="sembunyi">
+                <form id="formBookingWisata" class="booking-form">
                     <div class="booking-header">
-                        <button type="button" class="btn-back" id="btnBackToDetail">
-                            <span class="arrow">←</span> Kembali ke Detail
-                        </button>
-                        <h3>Formulir Pemesanan Tiket Wisata</h3>
-                        <p id="bookingSubtitle" class="nama-wisata-title"></p>
+                        <div class="booking-header-top">
+                            <button type="button" class="btn-back" id="btnBackToDetail">
+                                <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 12H5"></path>
+                                    <path d="M12 19l-7-7 7-7"></path>
+                                </svg>
+                                <span>Kembali ke Detail</span>
+                            </button>
+                        </div>
+
+                        <div class="booking-dest-card" id="bookingDestCard">
+                            <div class="booking-dest-thumb-wrap">
+                                <img id="bookingDestThumb" src="" alt="Foto destinasi" class="booking-dest-thumb sembunyi">
+                                <span id="bookingDestFallback" class="booking-dest-fallback" aria-hidden="true">🏝️</span>
+                            </div>
+                            <div class="booking-dest-info">
+                                <span class="booking-dest-eyebrow">
+                                    Formulir Pemesanan · <span id="bookingDestKategori">Wisata</span>
+                                </span>
+                                <h3 id="bookingSubtitle" class="nama-wisata-title">Destinasi Wisata</h3>
+                            </div>
+                            <div class="booking-dest-price" id="bookingDestPriceWrap">
+                                <span class="price-label" id="bookingDestPriceLabel">Est. Tiket</span>
+                                <strong id="bookingDestPrice">Rp 0</strong>
+                                <span class="price-unit" id="bookingDestPriceUnit">/ orang</span>
+                            </div>
+                        </div>
                     </div>
-                    <form id="formBookingWisata" class="booking-form">
+
+                    <div class="booking-scroll-body" id="bookingScrollBody">
                         <div class="form-section-title">1. Identitas Pemesan</div>
                         <div class="form-grid">
                             <div class="form-group">
@@ -797,15 +823,17 @@
                             </div>
                             <div id="paymentInstructionBox" class="payment-detail-box"></div>
                         </div>
+                    </div>
 
+                    <div class="booking-sticky-footer">
                         <div class="ringkasan-harga">
-                            <div>Estimasi Total Pembayaran:</div>
+                            <div>Estimasi Total Pembayaran</div>
                             <strong id="bookTotalHarga">Rp 25.000</strong>
                         </div>
-
-                        <button type="submit" class="btn-submit-booking">✅ Bayar Sekarang & Cetak Struk</button>
-                    </form>
-                </div>
+                        <button type="submit" class="btn-submit-booking"> Bayar Sekarang & Cetak Struk</button>
+                    </div>
+                </form>
+            </div>
 
                 <!-- VIEW 3: STRUK PEMBAYARAN RESMI -->
                 <div id="viewReceipt" class="sembunyi">

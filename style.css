@@ -998,20 +998,26 @@ h2 {
 .btn-back {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     background: none;
     border: none;
     color: var(--biru);
+    font-family: inherit;
     font-weight: 700;
-    cursor: pointer;
-    padding: 0;
-    margin-bottom: 14px;
     font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 0;
+    margin-bottom: 14px;
 }
 
-.btn-back .arrow {
-    font-size: 1.35rem;
-    line-height: 1;
+.btn-back:hover {
+    opacity: 0.8;
+}
+
+.btn-back .arrow-icon {
+    display: block;
+    flex-shrink: 0;
 }
 
 .nama-wisata-title {
@@ -1834,3 +1840,500 @@ footer {
 #tabelDataBookingAdmin tr { border-bottom: 1px solid #e2e8f0; }
 #tabelDataBookingAdmin td, #tabelDataBookingAdmin th { padding: 10px 12px; }
 #tabelDataBookingAdmin tr:hover { background-color: #f8fafc; }
+
+/* Kotak QRIS Otomatis */
+.qris-auto-box {
+    margin-top: 12px;
+    padding: 16px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.qris-badge {
+    display: inline-block;
+    background: #e0ecff;
+    color: var(--biru);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.qris-frame {
+    padding: 10px;
+    background: #fff;
+    border: 2px solid var(--biru);
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(20, 40, 79, 0.08);
+    line-height: 0;
+}
+
+.qris-frame img {
+    width: 185px;
+    height: 185px;
+    display: block;
+    object-fit: contain;
+}
+
+.qris-nominal {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--biru);
+    margin: 2px 0 0;
+}
+
+.qris-caption {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin: 0;
+    max-width: 280px;
+}
+
+.qris-error {
+    font-size: 0.78rem;
+    color: #dc2626;
+    margin: 4px 0 0;
+}
+
+@media (max-width: 768px) {
+    .qris-frame img {
+        width: 160px;
+        height: 160px;
+    }
+}
+
+/* ===== CHECKOUT UPGRADE: MINI-CARD + STICKY HEADER & FOOTER ===== */
+
+/* Kunci tinggi modal hanya saat View 2 (Form Booking) sedang aktif */
+.modal-box:has(#viewBookingForm:not(.sembunyi)),
+.modal-box.booking-mode-aktif {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 90vh;
+    max-height: 90dvh;
+}
+
+.modal-box:has(#viewBookingForm:not(.sembunyi)) .modal-close,
+.modal-box.booking-mode-aktif .modal-close {
+    top: 14px;
+    right: 20px;
+    z-index: 30;
+}
+
+.modal-box:has(#viewBookingForm:not(.sembunyi)) #viewBookingForm,
+.modal-box.booking-mode-aktif #viewBookingForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 90vh;
+    max-height: 90dvh;
+    padding: 0;
+    overflow: hidden;
+}
+
+#viewBookingForm .booking-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Header atas sticky (tetap diam di atas) */
+#viewBookingForm .booking-header {
+    flex-shrink: 0;
+    padding: 14px 26px 14px;
+    margin: 0;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(20, 40, 79, 0.05);
+    z-index: 5;
+}
+
+.booking-header-top {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-right: 48px; /* ruang aman untuk tombol close × */
+    margin-bottom: 10px;
+}
+
+#viewBookingForm .btn-back {
+    height: 36px;
+    margin-bottom: 0;
+    padding: 0 12px 0 8px;
+}
+
+/* Mini-card destinasi di header */
+.booking-dest-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+.booking-dest-thumb-wrap {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 11px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.booking-dest-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.booking-dest-fallback {
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.booking-dest-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.booking-dest-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+    line-height: 1.3;
+    margin-bottom: 2px;
+}
+
+/* Reset styling pill lama agar menyatu rapi di dalam mini-card */
+.booking-dest-info .nama-wisata-title {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: var(--teks);
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.booking-dest-info .nama-wisata-title::before {
+    content: none;
+}
+
+/* Pill estimasi harga tiket / orang */
+.booking-dest-price {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 6px 12px;
+    background: #eef4ff;
+    border: 1px solid #cfe0fb;
+    border-radius: 10px;
+    text-align: right;
+    line-height: 1.2;
+}
+
+.booking-dest-price .price-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+}
+
+.booking-dest-price strong {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--biru);
+    white-space: nowrap;
+}
+
+.booking-dest-price .price-unit {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+/* Tampilan hijau khusus destinasi gratis */
+.booking-dest-price.gratis {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+}
+
+.booking-dest-price.gratis strong {
+    color: #166534;
+}
+
+/* Area tengah yang di-scroll */
+.booking-scroll-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 26px 22px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.booking-scroll-body::-webkit-scrollbar {
+    width: 7px;
+}
+
+.booking-scroll-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.booking-scroll-body::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 999px;
+}
+
+.booking-scroll-body .form-section-title:first-child {
+    margin-top: 0;
+}
+
+/* Footer total & tombol bayar sticky (tetap diam di bawah) */
+.booking-sticky-footer {
+    flex-shrink: 0;
+    padding: 12px 26px 18px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -6px 18px rgba(20, 40, 79, 0.06);
+    z-index: 5;
+}
+
+.booking-sticky-footer .ringkasan-harga {
+    margin: 0 0 10px;
+    padding: 10px 16px;
+    font-size: 0.88rem;
+}
+
+.booking-sticky-footer .ringkasan-harga strong {
+    font-size: 1.3rem;
+}
+
+.booking-sticky-footer .btn-submit-booking {
+    padding: 13px 18px;
+    font-size: 0.96rem;
+}
+
+/* Responsif Mobile */
+@media (max-width: 768px) {
+    .modal-box:has(#viewBookingForm:not(.sembunyi)) #viewBookingForm,
+    .modal-box.booking-mode-aktif #viewBookingForm {
+        padding: 0;
+    }
+
+    .modal-box:has(#viewBookingForm:not(.sembunyi)) .modal-close,
+    .modal-box.booking-mode-aktif .modal-close {
+        top: 12px;
+        right: 14px;
+    }
+
+    #viewBookingForm .booking-header {
+        padding: 12px 16px;
+    }
+
+    .booking-header-top {
+        margin-bottom: 8px;
+        padding-right: 44px;
+    }
+
+    .booking-scroll-body {
+        padding: 16px;
+    }
+
+    .booking-sticky-footer {
+        padding: 10px 16px 14px;
+    }
+
+    .booking-sticky-footer .ringkasan-harga {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+    }
+
+    .booking-sticky-footer .ringkasan-harga strong {
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .booking-dest-card {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        align-items: center;
+        gap: 6px 12px;
+        padding: 9px 11px;
+    }
+
+    .booking-dest-thumb-wrap {
+        width: 48px;
+        height: 48px;
+        grid-row: 1 / span 2;
+    }
+
+    .booking-dest-info .nama-wisata-title {
+        font-size: 0.98rem;
+    }
+
+    .booking-dest-price {
+        grid-column: 2;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 4px;
+        justify-self: start;
+        padding: 3px 9px;
+        text-align: left;
+    }
+
+    .booking-dest-price .price-label {
+        display: none;
+    }
+
+    .booking-dest-price strong {
+        font-size: 0.82rem;
+    }
+
+    .booking-dest-price .price-unit {
+        font-size: 0.72rem;
+    }
+}
+
+@media (max-height: 620px) {
+    #viewBookingForm .booking-header {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .booking-dest-card {
+        padding: 7px 10px;
+    }
+
+    .booking-sticky-footer {
+        padding-top: 8px;
+        padding-bottom: 10px;
+    }
+}
+
+/* ===== SUB-PILIHAN PROVIDER BANK & E-WALLET ===== */
+.provider-picker {
+    margin-top: 12px;
+    padding: 14px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+}
+
+.provider-picker-title {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--teks);
+}
+
+.provider-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.provider-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    text-align: center;
+}
+
+.provider-card:hover {
+    border-color: var(--biru);
+    background: #f1f5f9;
+}
+
+.provider-card.aktif {
+    border-color: var(--biru);
+    background: #eef4ff;
+    color: var(--biru);
+    box-shadow: 0 0 0 3px rgba(46, 90, 167, 0.12);
+}
+
+.provider-logo {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.provider-logo svg {
+    height: 26px;
+    width: auto;
+    display: block;
+}
+
+.provider-detail-card {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    color: var(--teks);
+}
+
+.provider-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.provider-detail-head strong {
+    color: var(--teks);
+}
+
+@media (max-width: 600px) {
+    .provider-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
