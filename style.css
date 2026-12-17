@@ -64,6 +64,28 @@ h2 {
 
 .nav-kiri {
     justify-self: start;
+    display: flex;
+    align-items: center;
+}
+
+.nav-collapse {
+    display: contents;
+}
+
+.nav-hamburger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 /* LOGO NAVBAR (Auto-Crop Lingkaran untuk Gambar Utuh logo-icon.png) */
@@ -409,9 +431,16 @@ h2 {
     color: rgba(255, 255, 255, 0.92);
 }
 
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
 .tombol {
     display: inline-block;
-    margin-top: 6px;
     padding: 13px 30px;
     background: var(--kuning);
     color: var(--teks);
@@ -429,13 +458,22 @@ h2 {
     background: transparent;
     border: 2px solid #fff;
     color: #fff;
-    margin-left: 10px;
     padding: 11px 28px;
 }
 
 .tombol.garis:hover {
     background: #fff;
     color: var(--biru);
+}
+
+.tombol-apk {
+    background: #25D366;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.tombol-apk:hover {
+    background: #1fb857;
 }
 
 .keterangan {
@@ -1424,25 +1462,141 @@ footer {
 ====================================================== */
 @media (max-width: 980px) {
     html {
-        scroll-padding-top: 16px;
+        scroll-padding-top: 76px;
     }
 
     body {
-        padding-top: 0;
+        padding-top: 68px;
     }
 
+    /* Navbar tetap fixed 1 baris rapi di atas saat scroll */
     .navbar {
-        position: relative;
-        grid-template-columns: 1fr;
-        justify-items: center;
-        gap: 10px;
-        padding: 12px 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+        padding: 10px 18px;
     }
 
-    .nav-kiri,
-    .nav-tengah,
+    .nav-kiri {
+        justify-self: auto;
+    }
+
+    .nav-hamburger {
+        display: inline-flex;
+    }
+
+    .nav-collapse {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+        padding-top: 12px;
+        padding-bottom: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        max-height: calc(100vh - 78px);
+        max-height: calc(100dvh - 78px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .navbar.buka .nav-collapse {
+        display: flex;
+    }
+
+    .nav-tengah {
+        justify-self: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .nav-tengah a,
+    .dropdown-tombol {
+        display: block;
+        width: 100%;
+        text-align: left;
+        box-sizing: border-box;
+        font-size: 0.92rem;
+        padding: 10px 14px;
+        border-radius: 12px;
+    }
+
+    .dropdown {
+        width: 100%;
+    }
+
+    .dropdown-menu {
+        position: static;
+        transform: none;
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 4px;
+        box-shadow: none;
+    }
+
     .nav-kanan {
-        justify-self: center;
+        justify-self: auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-search-box {
+        width: 100%;
+    }
+
+    .search-suggestions {
+        position: static;
+        width: 100%;
+        max-height: 240px;
+        margin-top: 6px;
+        box-sizing: border-box;
+    }
+
+    #authArea {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: stretch;
+        box-sizing: border-box;
+    }
+
+    #authArea .btn-auth,
+    #btnOpenAdmin {
+        flex: 1 1 auto;
+        margin-right: 0 !important;
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        text-align: center;
+    }
+
+    .user-pill {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 12px;
+        box-sizing: border-box;
+    }
+
+    #authArea .user-pill .btn-auth {
+        flex: 0 0 auto;
+        padding: 6px 12px;
     }
 
     .tentang-isi,
@@ -1458,119 +1612,43 @@ footer {
 }
 
 @media screen and (max-width: 768px) {
-    /* Navbar bertingkat rapi: Baris 1 Logo, Baris 2 Menu, Baris 3 Search & Tombol */
+    html {
+        scroll-padding-top: 68px;
+    }
+
+    body {
+        padding-top: 60px;
+    }
+
     .navbar {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
-        width: 100%;
-        box-sizing: border-box;
+        padding: 10px 14px;
     }
 
     .logo {
-        font-size: 1.18rem;
+        font-size: 1.12rem;
     }
 
-    /* UKURAN LOGO DI MOBILE */
     .logo-crop {
         width: 36px;
         height: 36px;
     }
 
-    .nav-tengah {
-        position: static;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        align-items: center;
-        gap: 4px;
-        width: 100%;
+    .nav-collapse {
+        max-height: calc(100vh - 68px);
+        max-height: calc(100dvh - 68px);
     }
 
-    .nav-tengah a,
-    .dropdown-tombol {
-        font-size: 0.76rem;
-        padding: 6px 9px;
-        white-space: nowrap;
-    }
-
-    .dropdown-menu {
-        left: auto;
-        right: 0;
-        transform: none;
-        min-width: 180px;
-    }
-
-    .nav-kanan {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-
-    .nav-search-box {
-        width: 100%;
-    }
-
-    .nav-search-box input {
-        width: 100%;
-        font-size: 0.86rem;
-        padding: 8px 34px 8px 14px;
-    }
-
-    .search-suggestions {
-        left: 0;
-        right: 0;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    #authArea {
-        width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: center;
-        box-sizing: border-box;
-    }
-
-    #authArea .btn-auth {
-        flex: 1 1 auto;
-        width: auto;
-        margin-right: 0 !important;
-        padding: 8px 10px;
-        font-size: 0.78rem;
-        text-align: center;
-    }
-
-    .user-pill {
-        width: 100%;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        padding: 6px 10px;
-        font-size: 0.76rem;
-        box-sizing: border-box;
-    }
-
-    .user-pill .btn-auth {
-        flex: 0 0 auto;
-        padding: 5px 10px;
-    }
-
-    /* Hero */
+    /* Hero disusun vertikal agar .keterangan & .titik tidak pernah nabrak tombol APK */
     .hero {
         min-height: 500px;
+        flex-direction: column;
         align-items: flex-start;
+        justify-content: space-between;
+        padding-bottom: 72px; /* ruang aman di atas tombol floating chatbot */
     }
 
     .hero-teks {
-        padding: 40px 20px 110px;
+        padding: 36px 20px 16px;
         width: 100%;
         box-sizing: border-box;
     }
@@ -1591,27 +1669,43 @@ footer {
         margin-bottom: 20px;
     }
 
+    .hero-buttons {
+        gap: 10px;
+    }
+
     .tombol {
-        padding: 11px 22px;
-        font-size: 0.9rem;
-        margin: 6px 8px 0 0;
+        padding: 11px 20px;
+        font-size: 0.88rem;
+        text-align: center;
     }
 
     .tombol.garis {
-        margin-left: 0;
-        padding: 9px 20px;
+        padding: 9px 18px;
+    }
+
+    .tombol-apk {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .keterangan {
-        right: 16px;
-        bottom: 92px;
+        position: relative;
+        right: auto;
+        bottom: auto;
+        z-index: 2;
+        margin: 8px 20px 10px;
         font-size: 0.78rem;
-        padding: 5px 12px;
+        padding: 6px 14px;
+        max-width: calc(100% - 40px);
+        box-sizing: border-box;
     }
 
     .titik {
-        right: 16px;
-        bottom: 66px;
+        position: relative;
+        right: auto;
+        bottom: auto;
+        z-index: 2;
+        margin: 0 20px;
     }
 
     /* Tentang Lombok */
